@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 11 - Pairing Activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --al: #E67200;                  /* primary */
+    --al-dark: #c36100;             /* primary dark (~15% darker) */
+    --al-deep: #964a00;             /* primary deep (used for text on tinted bg) */
+    --al-tint: #f1ece6;             /* primary very pale tint */
+    --al-tint-2: #f7f5f2;           /* primary even paler tint */
+    --accent: #f8d5b3;              /* accent - lighter partner to primary (subtitle colour) */
+    --ink: #102528;
+    --ink-soft: #2c4045;
+    --muted: #5a6e71;
+    --line: #d8e3e4;
+    --line-soft: #e8eeef;
+    --bg: #f5f8f8;
+    --card: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(150, 74, 0, 0.04), 0 2px 6px rgba(150, 74, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(150, 74, 0, 0.08), 0 12px 32px rgba(150, 74, 0, 0.07);
+    --primary-grad: linear-gradient(135deg, #E67200 0%, #c36100 100%);
+
+    /* Universal score colours */
+    --green: #10b981; --green-tint: #ecfdf5; --green-deep: #047857;
+    --red: #ef4444;   --red-tint: #fef2f2;   --red-deep: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden; /* the OUTER page never scrolls */
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .activity-scroll {
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 0.5rem;
+  }
+
+  /* ===== Header ===== */
+  .header { text-align: center; margin-bottom: 1.1rem; }
+  .header h1 {
+    margin: 0 0 0.6rem;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .header p {
+    margin: 0 auto;
+    max-width: 100%;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  /* ===== Fullscreen ===== */
+  .fullscreen-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+  .fullscreen-btn:hover { background: var(--line-soft); }
+  .fullscreen-btn:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+  .fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ===== Progression dots ===== */
+  .dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .dot::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--line);
+    border: 1.5px solid var(--line);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+  .dot:hover::before { border-color: var(--al); }
+  .dot:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+  .dot[aria-current="step"]::before {
+    background: var(--al);
+    border-color: var(--al);
+    transform: scale(1.25);
+  }
+  .dot.complete::before { background: var(--green); border-color: var(--green); }
+  .dot.complete[aria-current="step"]::before { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+
+  /* ===== Card + board ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .board[hidden], .sort[hidden] { display: none; }
+
+  .col-label {
+    margin: 0 0 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--al-deep);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3.1rem;
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .item:hover { border-color: var(--al); background: var(--al-tint-2); }
+  .item:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+
+  .item .tag {
+    flex-shrink: 0;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--al-tint);
+    color: var(--al-deep);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .item .text { flex: 1; }
+  .item.term .text { font-weight: 600; }
+
+  .item .partner {
+    flex-shrink: 0;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    padding: 0 0.35rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    border-radius: 999px;
+    background: var(--al);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* Pastel rainbow colours: each new pair (or each strategy) takes its own colour */
+  .pc-0 { --pc-bg: #fde2e2; --pc-border: #f08a8a; --pc-badge: #c0392b; --pc-ring: rgba(240, 138, 138, 0.35); }
+  .pc-1 { --pc-bg: #fee9d2; --pc-border: #f5a860; --pc-badge: #b45f06; --pc-ring: rgba(245, 168, 96, 0.35); }
+  .pc-2 { --pc-bg: #fdf6c8; --pc-border: #e3c933; --pc-badge: #8a6d00; --pc-ring: rgba(227, 201, 51, 0.35); }
+  .pc-3 { --pc-bg: #dcf5e1; --pc-border: #6cc787; --pc-badge: #1e7a3c; --pc-ring: rgba(108, 199, 135, 0.35); }
+  .pc-4 { --pc-bg: #d5f3f0; --pc-border: #5fc4bb; --pc-badge: #17766f; --pc-ring: rgba(95, 196, 187, 0.35); }
+  .pc-5 { --pc-bg: #d9ecfb; --pc-border: #6aaee0; --pc-badge: #1f6aa8; --pc-ring: rgba(106, 174, 224, 0.35); }
+  .pc-6 { --pc-bg: #ebdffa; --pc-border: #a98bd6; --pc-badge: #6a3fa6; --pc-ring: rgba(169, 139, 214, 0.35); }
+  .pc-7 { --pc-bg: #fbdcee; --pc-border: #e48cc0; --pc-badge: #a8327a; --pc-ring: rgba(228, 140, 192, 0.35); }
+
+  /* Selected: previews the colour the next pair will take */
+  .item.selected {
+    border-color: var(--pc-border, var(--al));
+    background: var(--pc-bg, var(--al-tint));
+    box-shadow: 0 0 0 3px var(--pc-ring, rgba(230, 114, 0, 0.15));
+  }
+  .item.selected .tag { background: var(--pc-badge, var(--al)); color: #fff; }
+
+  .item.paired {
+    border-color: var(--pc-border, var(--al-dark));
+    background: var(--pc-bg, var(--al-tint-2));
+  }
+  .item.paired .tag { background: var(--pc-badge, var(--al)); color: #fff; }
+  .item.paired .partner { display: inline-flex; background: var(--pc-badge, var(--al)); }
+
+  .item.paired.correct { border-color: var(--green); background: var(--green-tint); }
+  .item.paired.correct .tag, .item.paired.correct .partner { background: var(--green-deep); }
+  .item.paired.incorrect { border-color: var(--red); background: var(--red-tint); }
+  .item.paired.incorrect .tag, .item.paired.incorrect .partner { background: var(--red-deep); }
+
+  /* ===== Sorting page ===== */
+  .pool {
+    list-style: none;
+    margin: 0;
+    padding: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 3.6rem;
+    background: var(--al-tint-2);
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+  }
+  .pool-empty {
+    width: 100%;
+    align-self: center;
+    text-align: center;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: auto;
+    padding: 0.45rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .chip:active { cursor: grabbing; }
+  .chip.dragging { opacity: 0.45; }
+  .chip:hover { border-color: var(--al); background: var(--al-tint-2); }
+  .chip:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+  .chip.selected {
+    border-color: var(--al);
+    background: var(--al-tint);
+    box-shadow: 0 0 0 3px rgba(230, 114, 0, 0.15);
+  }
+  .chip.assigned {
+    width: 100%;
+    border-color: var(--pc-border);
+    background: var(--pc-bg);
+  }
+  .chip .mark {
+    margin-left: auto;
+    display: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .chip.assigned.correct { border-color: var(--green); background: var(--green-tint); }
+  .chip.assigned.incorrect { border-color: var(--red); background: var(--red-tint); }
+  .chip.assigned.correct .mark { display: inline-flex; background: var(--green-deep); }
+  .chip.assigned.incorrect .mark { display: inline-flex; background: var(--red-deep); }
+
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+  .cat {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1.5px solid var(--pc-border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+  .cat.selected { box-shadow: 0 0 0 3px var(--pc-ring); }
+  .cat.drag-over { box-shadow: 0 0 0 3px var(--pc-ring); background: var(--pc-bg); }
+  .pool.drag-over { border-color: var(--al); border-style: solid; background: var(--al-tint); }
+  .cat-head {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--pc-bg);
+    border: none;
+    border-bottom: 1.5px solid var(--pc-border);
+    cursor: pointer;
+  }
+  .cat-head:focus-visible { outline: 2px solid var(--al); outline-offset: -2px; }
+  .cat.selected .cat-head { background: var(--pc-border); }
+  .cat-slots {
+    list-style: none;
+    margin: 0;
+    padding: 0.6rem;
+    min-height: 7rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ===== Actions ===== */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-soft);
+  }
+  .status {
+    flex: 1;
+    min-width: 12rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .status.good { color: var(--green-deep); font-weight: 600; }
+  .status.warn { color: var(--red-deep); font-weight: 600; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    cursor: pointer;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+  .btn-primary {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(150, 74, 0, 0.22);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #c36100 0%, #964a00 100%); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--line-soft); }
+  .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ===== Prev / Next ===== */
+  .stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0 0.25rem;
+  }
+
+  /* ===== Footer ===== */
+  .site-footer {
+    max-width: 960px;
+    margin: 2rem auto 0;
+    padding: 1.25rem 1.5rem 1rem;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  @media (max-width: 680px) {
+    .board { grid-template-columns: 1fr; }
+    .cats { grid-template-columns: 1fr; }
+    .cat-slots { min-height: 4rem; }
+    .header h1 { font-size: 1.45rem; }
+    .fullscreen-btn { top: 0.5rem; right: 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="activity-scroll">
+  <div class="wrap">
+
+    <button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+        <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+        <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+      </svg>
+      Fullscreen
+    </button>
+
+    <header class="header">
+      <h1>Pairing Activity</h1>
+      <p id="desc"></p>
+    </header>
+
+    <main class="card">
+
+      <!-- Pairing pages -->
+      <div class="board" id="pair-board">
+        <section aria-labelledby="terms-label">
+          <h2 class="col-label" id="terms-label">Concepts</h2>
+          <ul class="list" id="terms-list"></ul>
+        </section>
+        <section aria-labelledby="defs-label">
+          <h2 class="col-label" id="defs-label">Descriptions</h2>
+          <ul class="list" id="defs-list"></ul>
+        </section>
+      </div>
+
+      <!-- Sorting page -->
+      <div class="sort" id="sort-board" hidden>
+        <h2 class="col-label" id="cats-label">Categories</h2>
+        <div class="cats" id="cats" role="group" aria-labelledby="cats-label"></div>
+        <h2 class="col-label" id="pool-label">Strategies</h2>
+        <ul class="pool" id="pool-list" aria-labelledby="pool-label"></ul>
+      </div>
+
+      <div class="actions">
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <button type="button" class="btn btn-secondary" id="reset-btn">Reset this page</button>
+        <button type="button" class="btn btn-primary" id="check-btn" disabled>Check answers</button>
+      </div>
+    </main>
+
+    <div class="stage-footer">
+      <button type="button" class="btn btn-secondary" id="prev-btn">Previous</button>
+      <div class="dots" id="dots" role="group" aria-label="Activity progress"></div>
+      <button type="button" class="btn btn-secondary" id="next-btn">Next</button>
+    </div>
+
+    <footer class="site-footer">
+      Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au" style="color: #64748b; text-decoration: underline;">Hum-EdTT@curtin.edu.au</a>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  // Content reproduced verbatim from the source brief.
+  var PAGE1 = [
+    { term: 'Incidental learning',     def: 'Language acquisition that occurs as a by-product of communication' },
+    { term: 'Focus on form',           def: 'Attention to language that emerges while primarily focusing on meaning' },
+    { term: 'Information-gap task',    def: 'Learners possess different pieces of information that must be combined' },
+    { term: 'Reasoning-gap task',      def: 'Learners analyse information and draw conclusions' },
+    { term: 'Task repetition',         def: 'Repeating a task to promote comprehension and language development' },
+    { term: 'Input modification',      def: 'Adjusting language to make it more comprehensible' }
+  ];
+
+  var PAGE2 = [
+    { name: 'Cognitive Strategies',       answers: ['Note-taking', 'Translation', 'Paraphrasing'] },
+    { name: 'Metacognitive Strategies',   answers: ['Planning', 'Monitoring comprehension', 'Evaluation'] },
+    { name: 'Socio-Affective Strategies', answers: ['Cooperation', 'Questioning for clarification'] }
+  ];
+  var CAT_COLOURS = [1, 5, 6]; // orange, blue, purple (avoids the green / red result colours)
+
+  var PAGE3 = [
+    { term: 'Direct approach',           def: 'Explicit teaching and practice of speaking components' },
+    { term: 'Indirect approach',         def: 'Speaking develops through opportunities for use' },
+    { term: 'Formulaic language',        def: 'Multiword expressions frequently used in spoken discourse' },
+    { term: 'Communication strategies',  def: 'Techniques used to compensate for limited linguistic knowledge' },
+    { term: 'PPP model',                 def: 'A teaching model consisting of Presentation, Practice, and Production' },
+    { term: 'Task-Based Learning',       def: 'Learning through meaningful communication and interaction' },
+    { term: 'Interaction skills',        def: 'Skills such as turn-taking and repairing communication breakdowns' },
+    { term: 'Intercultural competence',  def: 'Ability to manage communication across cultures' }
+  ];
+
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+  // ---- DOM ----
+  var $ = function (id) { return document.getElementById(id); };
+  var descEl = $('desc'), statusEl = $('status');
+  var checkBtn = $('check-btn'), resetBtn = $('reset-btn'), prevBtn = $('prev-btn'), nextBtn = $('next-btn');
+  var dotsEl = $('dots');
+  var pairBoard = $('pair-board'), sortBoard = $('sort-board');
+  var termsList = $('terms-list'), defsList = $('defs-list');
+  var poolList = $('pool-list'), catsEl = $('cats');
+
+  // ---- State ----
+  function shuffled(n) {
+    var order, ok;
+    do {
+      order = [];
+      for (var k = 0; k < n; k++) order.push(k);
+      for (var i = n - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+      ok = order.every(function (id, idx) { return id !== idx; });
+    } while (!ok);
+    return order;
+  }
+
+  function resetPair(s) {
+    s.defOrder = shuffled(s.items.length);
+    s.pairs = {};
+    s.colors = {};
+    s.selected = null;
+    s.checked = false;
+  }
+  function newPair(items, termAlpha, desc) {
+    var s = { type: 'pair', items: items, termAlpha: termAlpha, desc: desc };
+    resetPair(s);
+    return s;
+  }
+
+  function resetSort(s) {
+    s.poolOrder = shuffled(s.answers.length);
+    s.bins = s.cats.map(function () { return []; });
+    s.assign = {};
+    s.selected = null;
+    s.checked = false;
+  }
+  function newSort(cats, desc) {
+    var answers = [];
+    cats.forEach(function (c, ci) {
+      c.answers.forEach(function (a) { answers.push({ id: answers.length, text: a, cat: ci }); });
+    });
+    var s = { type: 'sort', cats: cats, answers: answers, desc: desc };
+    resetSort(s);
+    return s;
+  }
+
+  var states = [
+    newPair(PAGE1, false, 'Match each concept (1-6) with its correct description (A-F).'),
+    newSort(PAGE2, 'Place each strategy into the correct category.'),
+    newPair(PAGE3, true, 'Match each concept (A-H) with its correct description (1-8).')
+  ];
+  var current = 0;
+  function S() { return states[current]; }
+
+  // ---- Generic helpers ----
+  function total(s) { return s.type === 'pair' ? s.items.length : s.answers.length; }
+  function placed(s) { return Object.keys(s.type === 'pair' ? s.pairs : s.assign).length; }
+  function correctCount(s) {
+    var c = 0;
+    if (s.type === 'pair') {
+      Object.keys(s.pairs).forEach(function (t) { if (s.pairs[t] === Number(t)) c++; });
+    } else {
+      Object.keys(s.assign).forEach(function (a) { if (s.assign[a] === s.answers[a].cat) c++; });
+    }
+    return c;
+  }
+  function isComplete(s) { return s.checked && correctCount(s) === total(s); }
+
+  // ---- Pairing helpers ----
+  function termTag(s, idx) { return s.termAlpha ? LETTERS[idx] : String(idx + 1); }
+  function defTag(s, pos) { return s.termAlpha ? String(pos + 1) : LETTERS[pos]; }
+  function pairedTermForDef(s, defId) {
+    for (var t in s.pairs) { if (s.pairs[t] === defId) return Number(t); }
+    return null;
+  }
+  function nextColor(s) {
+    var used = Object.keys(s.colors).map(function (k) { return s.colors[k]; });
+    for (var i = 0; i < 8; i++) { if (used.indexOf(i) === -1) return i; }
+    return 0;
+  }
+
+  function makeItem(side, id, label, tagText) {
+    var li = document.createElement('li');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'item ' + side;
+    btn.setAttribute('data-key', side + ':' + id);
+
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = tagText;
+    tag.setAttribute('aria-hidden', 'true');
+
+    var text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = label;
+
+    var partner = document.createElement('span');
+    partner.className = 'partner';
+    partner.setAttribute('aria-hidden', 'true');
+
+    var sr = document.createElement('span');
+    sr.className = 'sr-only';
+
+    btn.appendChild(tag);
+    btn.appendChild(text);
+    btn.appendChild(partner);
+    btn.appendChild(sr);
+    li.appendChild(btn);
+    return { li: li, btn: btn, partner: partner, sr: sr };
+  }
+
+  function renderPair(s) {
+    termsList.innerHTML = '';
+    defsList.innerHTML = '';
+
+    s.items.forEach(function (item, idx) {
+      var o = makeItem('term', idx, item.term, termTag(s, idx));
+      var defId = s.pairs[idx];
+      var isPaired = defId !== undefined;
+      var isSel = s.selected && s.selected.side === 'term' && s.selected.id === idx;
+      var srText = 'Concept ' + termTag(s, idx) + ': ' + item.term + '.';
+
+      if (isSel) o.btn.classList.add('selected');
+      var ci = isSel ? nextColor(s) : s.colors[idx];
+      if (ci !== undefined) o.btn.classList.add('pc-' + ci);
+      o.btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+
+      if (isPaired) {
+        var tag = defTag(s, s.defOrder.indexOf(defId));
+        o.btn.classList.add('paired');
+        o.partner.textContent = tag;
+        srText += ' Paired with description ' + tag + '.';
+        if (s.checked) {
+          var ok = defId === idx;
+          o.btn.classList.add(ok ? 'correct' : 'incorrect');
+          o.partner.textContent = (ok ? '\u2713 ' : '\u2717 ') + tag;
+          srText += ok ? ' Correct.' : ' Incorrect.';
+        }
+      } else {
+        srText += ' Not paired.';
+      }
+      o.sr.textContent = srText;
+      termsList.appendChild(o.li);
+    });
+
+    s.defOrder.forEach(function (defId, pos) {
+      var item = s.items[defId];
+      var o = makeItem('def', defId, item.def, defTag(s, pos));
+      var termId = pairedTermForDef(s, defId);
+      var isPaired = termId !== null;
+      var isSel = s.selected && s.selected.side === 'def' && s.selected.id === defId;
+      var srText = 'Description ' + defTag(s, pos) + ': ' + item.def + '.';
+
+      if (isSel) o.btn.classList.add('selected');
+      var ci = isSel ? nextColor(s) : (isPaired ? s.colors[termId] : undefined);
+      if (ci !== undefined) o.btn.classList.add('pc-' + ci);
+      o.btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+
+      if (isPaired) {
+        var tag = termTag(s, termId);
+        o.btn.classList.add('paired');
+        o.partner.textContent = tag;
+        srText += ' Paired with concept ' + tag + '.';
+        if (s.checked) {
+          var ok = termId === defId;
+          o.btn.classList.add(ok ? 'correct' : 'incorrect');
+          o.partner.textContent = (ok ? '\u2713 ' : '\u2717 ') + tag;
+          srText += ok ? ' Correct.' : ' Incorrect.';
+        }
+      } else {
+        srText += ' Not paired.';
+      }
+      o.sr.textContent = srText;
+      defsList.appendChild(o.li);
+    });
+  }
+
+  function handlePairClick(s, side, id) {
+    var isPaired = side === 'term' ? s.pairs[id] !== undefined : pairedTermForDef(s, id) !== null;
+
+    if (isPaired) {
+      var termId = side === 'term' ? id : pairedTermForDef(s, id);
+      delete s.pairs[termId];
+      delete s.colors[termId];
+      s.selected = null;
+      s.checked = false;
+      return;
+    }
+    if (s.selected && s.selected.side === side && s.selected.id === id) {
+      s.selected = null;
+      return;
+    }
+    if (s.selected && s.selected.side !== side) {
+      var tId = side === 'term' ? id : s.selected.id;
+      var dId = side === 'def' ? id : s.selected.id;
+      s.colors[tId] = nextColor(s);
+      s.pairs[tId] = dId;
+      s.selected = null;
+      s.checked = false;
+      return;
+    }
+    s.selected = { side: side, id: id };
+  }
+
+  // ---- Sorting helpers ----
+  function makeChip(s, a) {
+    var li = document.createElement('li');
+    var btn = document.createElement('div');
+    btn.className = 'chip';
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('tabindex', '0');
+    btn.setAttribute('draggable', 'true');
+    btn.setAttribute('data-key', 'chip:' + a.id);
+
+    var text = document.createElement('span');
+    text.textContent = a.text;
+    var mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.setAttribute('aria-hidden', 'true');
+    var sr = document.createElement('span');
+    sr.className = 'sr-only';
+
+    var isSel = s.selected && s.selected.kind === 'ans' && s.selected.id === a.id;
+    var catIdx = s.assign[a.id];
+    var srText = 'Strategy: ' + a.text + '.';
+
+    if (isSel) btn.classList.add('selected');
+    btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+
+    if (catIdx !== undefined) {
+      btn.classList.add('assigned', 'pc-' + CAT_COLOURS[catIdx]);
+      srText += ' Sorted under ' + s.cats[catIdx].name + '.';
+      if (s.checked) {
+        var ok = catIdx === a.cat;
+        btn.classList.add(ok ? 'correct' : 'incorrect');
+        mark.textContent = ok ? '\u2713' : '\u2717';
+        srText += ok ? ' Correct.' : ' Incorrect.';
+      }
+    } else {
+      srText += ' Not sorted.';
+    }
+    sr.textContent = srText;
+
+    btn.appendChild(text);
+    btn.appendChild(mark);
+    btn.appendChild(sr);
+    li.appendChild(btn);
+    return li;
+  }
+
+  function renderSort(s) {
+    poolList.innerHTML = '';
+    catsEl.innerHTML = '';
+
+    var remaining = 0;
+    s.poolOrder.forEach(function (id) {
+      if (s.assign[id] === undefined) {
+        poolList.appendChild(makeChip(s, s.answers[id]));
+        remaining++;
+      }
+    });
+    if (remaining === 0) {
+      var empty = document.createElement('li');
+      empty.className = 'pool-empty';
+      empty.textContent = 'All strategies have been sorted.';
+      poolList.appendChild(empty);
+    }
+
+    s.cats.forEach(function (cat, ci) {
+      var box = document.createElement('div');
+      var isSel = s.selected && s.selected.kind === 'cat' && s.selected.id === ci;
+      box.className = 'cat pc-' + CAT_COLOURS[ci] + (isSel ? ' selected' : '');
+      box.setAttribute('data-cat', ci);
+
+      var head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'cat-head';
+      head.textContent = cat.name;
+      head.setAttribute('data-key', 'cat:' + ci);
+      head.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+
+      var slots = document.createElement('ul');
+      slots.className = 'cat-slots';
+      s.bins[ci].forEach(function (id) { slots.appendChild(makeChip(s, s.answers[id])); });
+
+      box.appendChild(head);
+      box.appendChild(slots);
+      catsEl.appendChild(box);
+    });
+  }
+
+  function assign(s, ansId, ci) {
+    s.assign[ansId] = ci;
+    s.bins[ci].push(ansId);
+    s.checked = false;
+  }
+  function unassign(s, ansId) {
+    var ci = s.assign[ansId];
+    s.bins[ci] = s.bins[ci].filter(function (x) { return x !== ansId; });
+    delete s.assign[ansId];
+    s.checked = false;
+  }
+
+  function handleChipClick(s, id) {
+    if (s.assign[id] !== undefined) {           // return to the pool
+      unassign(s, id);
+      s.selected = s.selected && s.selected.kind === 'cat' ? s.selected : null;
+      return;
+    }
+    if (s.selected && s.selected.kind === 'cat') { // a strategy is selected: drop the answer into it
+      assign(s, id, s.selected.id);
+      return;
+    }
+    if (s.selected && s.selected.kind === 'ans' && s.selected.id === id) {
+      s.selected = null;
+      return;
+    }
+    s.selected = { kind: 'ans', id: id };
+  }
+
+  function handleCatClick(s, ci) {
+    if (s.selected && s.selected.kind === 'ans') {
+      assign(s, s.selected.id, ci);
+      s.selected = null;
+      return;
+    }
+    if (s.selected && s.selected.kind === 'cat' && s.selected.id === ci) {
+      s.selected = null;
+      return;
+    }
+    s.selected = { kind: 'cat', id: ci };
+  }
+
+  // ---- Render ----
+  function renderDots() {
+    dotsEl.innerHTML = '';
+    states.forEach(function (st, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dot' + (isComplete(st) ? ' complete' : '');
+      b.setAttribute('data-page', i);
+      b.setAttribute('aria-label', 'Go to page ' + (i + 1) + ' of ' + states.length + (isComplete(st) ? ' (completed)' : ''));
+      if (i === current) b.setAttribute('aria-current', 'step');
+      dotsEl.appendChild(b);
+    });
+  }
+
+  function render() {
+    var s = S();
+    descEl.textContent = s.desc;
+    pairBoard.hidden = s.type !== 'pair';
+    sortBoard.hidden = s.type !== 'sort';
+    if (s.type === 'pair') renderPair(s); else renderSort(s);
+
+    var n = total(s);
+    statusEl.className = 'status';
+    if (s.checked) {
+      var c = correctCount(s);
+      if (c === n) {
+        statusEl.textContent = 'All ' + n + (s.type === 'pair' ? ' pairs are' : ' strategies are') + ' correct. Well done!';
+        statusEl.className = 'status good';
+      } else {
+        statusEl.textContent = c + ' of ' + n + ' correct. Select a marked ' + (s.type === 'pair' ? 'pair to unpair it' : 'strategy to move it back') + ', then try again.';
+        statusEl.className = 'status warn';
+      }
+    } else {
+      statusEl.textContent = placed(s) + ' of ' + n + (s.type === 'pair' ? ' paired' : ' sorted');
+    }
+
+    checkBtn.disabled = placed(s) < n;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === states.length - 1;
+
+    renderDots();
+    if (typeof window.__checkOverflow === 'function') window.__checkOverflow();
+  }
+
+  function refocus(key) {
+    if (!key) return;
+    var again = document.querySelector('[data-key="' + key + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  // ---- Events ----
+  function onBoardClick(e) {
+    var s = S();
+    var key = null;
+    if (s.type === 'pair') {
+      var it = e.target.closest('.item');
+      if (!it) return;
+      key = it.getAttribute('data-key');
+      var parts = key.split(':');
+      handlePairClick(s, parts[0], Number(parts[1]));
+    } else {
+      var chip = e.target.closest('.chip');
+      var cat = e.target.closest('.cat');
+      if (chip) {
+        key = chip.getAttribute('data-key');
+        handleChipClick(s, Number(key.split(':')[1]));
+      } else if (cat) {
+        var ci = Number(cat.getAttribute('data-cat'));
+        key = 'cat:' + ci;
+        handleCatClick(s, ci);
+      } else {
+        return;
+      }
+    }
+    render();
+    refocus(key);
+  }
+
+  termsList.addEventListener('click', onBoardClick);
+  defsList.addEventListener('click', onBoardClick);
+  sortBoard.addEventListener('click', onBoardClick);
+
+  // Drag and drop (mouse / trackpad). Tap-to-place and keyboard remain available for touch and accessibility.
+  var dragId = null;
+  function clearDragState() {
+    [].forEach.call(document.querySelectorAll('.drag-over'), function (n) { n.classList.remove('drag-over'); });
+    [].forEach.call(document.querySelectorAll('.dragging'), function (n) { n.classList.remove('dragging'); });
+  }
+
+  sortBoard.addEventListener('dragstart', function (e) {
+    var chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    dragId = Number(chip.getAttribute('data-key').split(':')[1]);
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', String(dragId)); } catch (err) {}
+    }
+    chip.classList.add('dragging');
+  });
+
+  sortBoard.addEventListener('dragend', function () {
+    dragId = null;
+    clearDragState();
+  });
+
+  sortBoard.addEventListener('dragover', function (e) {
+    if (dragId === null) return;
+    var zone = e.target.closest('.cat, .pool');
+    if (!zone) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    if (!zone.classList.contains('drag-over')) {
+      [].forEach.call(document.querySelectorAll('.drag-over'), function (n) { n.classList.remove('drag-over'); });
+      zone.classList.add('drag-over');
+    }
+  });
+
+  sortBoard.addEventListener('dragleave', function (e) {
+    var zone = e.target.closest('.cat, .pool');
+    if (zone && !zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+  });
+
+  sortBoard.addEventListener('drop', function (e) {
+    if (dragId === null) return;
+    var zone = e.target.closest('.cat, .pool');
+    if (!zone) return;
+    e.preventDefault();
+    var s = S();
+    var id = dragId;
+    dragId = null;
+    clearDragState();
+
+    if (zone.classList.contains('cat')) {
+      var ci = Number(zone.getAttribute('data-cat'));
+      if (s.assign[id] !== ci) {
+        if (s.assign[id] !== undefined) unassign(s, id);
+        assign(s, id, ci);
+      }
+    } else if (s.assign[id] !== undefined) {
+      unassign(s, id);
+    }
+    s.selected = null;
+    render();
+    refocus('chip:' + id);
+  });
+
+  sortBoard.addEventListener('keydown', function (e) {
+    var chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (chip && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      chip.click();
+    }
+  });
+
+  dotsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.dot');
+    if (!b) return;
+    go(Number(b.getAttribute('data-page')));
+  });
+
+  function go(i) {
+    if (i < 0 || i >= states.length || i === current) return;
+    S().selected = null;
+    current = i;
+    render();
+    document.querySelector('.activity-scroll').scrollTop = 0;
+  }
+
+  prevBtn.addEventListener('click', function () { go(current - 1); });
+  nextBtn.addEventListener('click', function () { go(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    var s = S();
+    if (e.key === 'Escape' && s.selected) {
+      s.selected = null;
+      render();
+    }
+  });
+
+  checkBtn.addEventListener('click', function () {
+    var s = S();
+    if (placed(s) < total(s)) return;
+    s.selected = null;
+    s.checked = true;
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    var s = S();
+    if (s.type === 'pair') resetPair(s); else resetSort(s);
+    render();
+  });
+
+  // ===== Fullscreen expand (only shown beyond the standard embed footprint) =====
+  (function () {
+    var HEIGHT_THRESHOLD = 637;
+    var WIDTH_THRESHOLD = 1088;
+    var btn = $('fullscreen-btn');
+    var scrollEl = document.querySelector('.activity-scroll');
+
+    function checkOverflow() {
+      var exceeds = scrollEl.scrollHeight > HEIGHT_THRESHOLD || scrollEl.scrollWidth > WIDTH_THRESHOLD;
+      btn.style.display = exceeds ? 'flex' : 'none';
+    }
+    window.__checkOverflow = checkOverflow;
+
+    btn.addEventListener('click', function () {
+      window.open(window.location.href, '_blank');
+    });
+    window.addEventListener('load', checkOverflow);
+    window.addEventListener('resize', checkOverflow);
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>
