@@ -562,6 +562,7 @@
   var dotsEl = $('dots');
   var pairBoard = $('pair-board'), sortBoard = $('sort-board');
   var termsList = $('terms-list'), defsList = $('defs-list');
+  var termsLabelEl = $('terms-label'), defsLabelEl = $('defs-label');
   var poolList = $('pool-list'), catsEl = $('cats'), poolLabelEl = $('pool-label');
 
   // ---- State ----
@@ -586,8 +587,13 @@
     s.selected = null;
     s.checked = false;
   }
-  function newPair(items, termAlpha, desc) {
-    var s = { type: 'pair', items: items, termAlpha: termAlpha, desc: desc };
+  function newPair(items, termAlpha, desc, words) {
+    words = words || {};
+    var s = {
+      type: 'pair', items: items, termAlpha: termAlpha, desc: desc,
+      termHead: words.termHead || 'Concepts', defHead: words.defHead || 'Descriptions',
+      termWord: words.termWord || 'Concept', defWord: words.defWord || 'Description'
+    };
     resetPair(s);
     return s;
   }
@@ -611,7 +617,8 @@
 
   // Category colours avoid the green / red result colours
   var states = [
-    newPair(PAGE1, false, 'Match each primary focus (A-F) with its writing approach (1-6).'),
+    newPair(PAGE1, false, 'Match each primary focus (A-F) with its writing approach (1-6).',
+            { termHead: 'Approach', defHead: 'Focus', termWord: 'Approach', defWord: 'Focus' }),
     newSort(PAGE2, 'Classify each feature under the writing approach it best represents.',
             { item: 'Feature', plural: 'features', poolLabel: 'Features', colours: [1, 5, 6, 7] }),
     newPair(PAGE3, false, 'Match each concept (1-6) with its correct description (A-F).'),
@@ -682,13 +689,15 @@
   function renderPair(s) {
     termsList.innerHTML = '';
     defsList.innerHTML = '';
+    termsLabelEl.textContent = s.termHead;
+    defsLabelEl.textContent = s.defHead;
 
     s.items.forEach(function (item, idx) {
       var o = makeItem('term', idx, item.term, termTag(s, idx));
       var defId = s.pairs[idx];
       var isPaired = defId !== undefined;
       var isSel = s.selected && s.selected.side === 'term' && s.selected.id === idx;
-      var srText = 'Concept ' + termTag(s, idx) + ': ' + item.term + '.';
+      var srText = s.termWord + ' ' + termTag(s, idx) + ': ' + item.term + '.';
 
       if (isSel) o.btn.classList.add('selected');
       var ci = isSel ? nextColor(s) : s.colors[idx];
@@ -699,7 +708,7 @@
         var tag = defTag(s, s.defOrder.indexOf(defId));
         o.btn.classList.add('paired');
         o.partner.textContent = tag;
-        srText += ' Paired with description ' + tag + '.';
+        srText += ' Paired with ' + s.defWord.toLowerCase() + ' ' + tag + '.';
         if (s.checked) {
           var ok = defId === idx;
           o.btn.classList.add(ok ? 'correct' : 'incorrect');
@@ -719,7 +728,7 @@
       var termId = pairedTermForDef(s, defId);
       var isPaired = termId !== null;
       var isSel = s.selected && s.selected.side === 'def' && s.selected.id === defId;
-      var srText = 'Description ' + defTag(s, pos) + ': ' + item.def + '.';
+      var srText = s.defWord + ' ' + defTag(s, pos) + ': ' + item.def + '.';
 
       if (isSel) o.btn.classList.add('selected');
       var ci = isSel ? nextColor(s) : (isPaired ? s.colors[termId] : undefined);
@@ -730,7 +739,7 @@
         var tag = termTag(s, termId);
         o.btn.classList.add('paired');
         o.partner.textContent = tag;
-        srText += ' Paired with concept ' + tag + '.';
+        srText += ' Paired with ' + s.termWord.toLowerCase() + ' ' + tag + '.';
         if (s.checked) {
           var ok = termId === defId;
           o.btn.classList.add(ok ? 'correct' : 'incorrect');
