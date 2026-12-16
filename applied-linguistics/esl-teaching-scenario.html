@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluating An ESL Teaching Scenario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --al: #E67200;
+  --al-dark: #c36100;
+  --al-deep: #964a00;
+  --al-tint: #f1ece6;
+  --al-tint-2: #f7f5f2;
+  --accent: #f8d5b3;
+  --shadow-sm: 0 1px 2px rgba(150, 74, 0, 0.04), 0 2px 6px rgba(150, 74, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(150, 74, 0, 0.08), 0 12px 32px rgba(150, 74, 0, 0.07);
+  --primary-grad: linear-gradient(135deg, #E67200 0%, #c36100 100%);
+  --ink: #102528;
+  --ink-soft: #2c4045;
+  --muted: #5a6e71;
+  --line: #d8e3e4;
+  --line-soft: #e8eeef;
+  --bg: #f5f8f8;
+  --card: #ffffff;
+  --green: #10b981; --green-tint: #ecfdf5; --green-deep: #047857;
+  --red: #ef4444; --red-tint: #fef2f2; --red-deep: #b91c1c;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+.activity-scroll {
+  height: 100vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 1.5rem; }
+
+/* Header */
+.header { text-align: center; margin-bottom: 1.5rem; }
+.header-eyebrow {
+  display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+  width: fit-content; margin: 0 auto 0.75rem; padding: 0.3rem 0.75rem;
+  border-radius: 999px; background: var(--al-tint); color: var(--al-deep);
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.header-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--al); flex-shrink: 0; }
+.header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 0.6rem; }
+.header p { margin: 0 auto; max-width: 100%; color: var(--ink-soft); font-size: 0.95rem; }
+
+/* Fullscreen */
+.fullscreen-btn {
+  position: fixed; top: 1rem; right: 1rem; z-index: 999; display: none; align-items: center; gap: 0.4rem;
+  font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.9rem; box-shadow: var(--shadow-md); cursor: pointer;
+}
+.fullscreen-btn:hover { background: var(--line-soft); }
+.fullscreen-btn:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+.fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.fullscreen-notice {
+  display: none; background: var(--al-tint); border-left: 3px solid var(--al); padding: 0.75rem 1rem;
+  border-radius: 8px; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 1.25rem;
+}
+
+/* Stage pills */
+.pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.pill {
+  flex: 1 1 180px; display: flex; align-items: center; gap: 0.6rem; text-align: left;
+  font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; cursor: pointer;
+}
+.pill:hover { border-color: var(--al); }
+.pill:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+.pill .num {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--line-soft); color: var(--muted); font-size: 0.75rem; font-weight: 700;
+}
+.pill[aria-current="step"] { background: var(--al-tint); border-color: var(--al); color: var(--al-deep); }
+.pill[aria-current="step"] .num { background: var(--al); color: #fff; }
+.pill.done .num { background: var(--green); color: #fff; }
+
+/* Cards / panels */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); padding: 1.5rem; }
+.panel { display: none; }
+.panel.active { display: block; }
+.panel h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 0.35rem; }
+.panel .lead { margin: 0 0 1.1rem; color: var(--ink-soft); font-size: 0.92rem; }
+.resource { margin: 0 0 1.1rem; font-size: 0.92rem; }
+.resource a { color: var(--al-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.resource a:hover { color: var(--al-dark); }
+
+/* Sorting */
+.sort-list { display: grid; gap: 0.75rem; }
+.sort-list.two-col { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.sort-item { border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; background: var(--card); }
+.sort-item.correct { border-color: var(--green); background: var(--green-tint); }
+.sort-item.wrong { border-color: var(--red); background: var(--red-tint); }
+.sort-text { margin: 0 0 0.7rem; font-weight: 600; font-size: 0.95rem; }
+.sort-choices { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.choice {
+  flex: 1 1 110px; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; cursor: pointer;
+}
+.choice:hover:not(:disabled) { border-color: var(--al); background: var(--al-tint-2); }
+.choice:focus-visible { outline: 2px solid var(--al); outline-offset: 2px; }
+.choice[aria-pressed="true"] { background: var(--al-tint); border-color: var(--al); color: var(--al-deep); box-shadow: 0 0 0 3px rgba(230, 114, 0, 0.15); }
+.sort-item.correct .choice[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; box-shadow: none; }
+.sort-item.wrong .choice[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; box-shadow: none; }
+.choice:disabled { cursor: default; }
+.sort-feedback { margin: 0.55rem 0 0; font-size: 0.82rem; font-weight: 600; min-height: 1.2em; }
+.sort-item.correct .sort-feedback { color: var(--green-deep); }
+.sort-item.wrong .sort-feedback { color: var(--red-deep); }
+
+/* Buttons */
+.btn {
+  font-family: inherit; font-size: 0.9rem; font-weight: 600; border-radius: 10px; padding: 0.75rem 1.2rem; cursor: pointer;
+  border: 1px solid transparent; transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:focus-visible { outline: 2px solid var(--al-deep); outline-offset: 2px; }
+.btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 4px 12px rgba(230, 114, 0, 0.22); }
+.btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #c36100 0%, #964a00 100%); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btn-secondary { background: var(--card); border-color: var(--line); color: var(--ink); }
+.btn-secondary:hover:not(:disabled) { background: var(--line-soft); }
+.btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+.check-row { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; margin-top: 1.1rem; }
+.status { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.status.good { color: var(--green-deep); }
+
+/* Reveal */
+.reveal { display: none; margin-top: 1.1rem; background: var(--al-tint); border-left: 3px solid var(--al); border-radius: 8px; padding: 1rem 1.25rem; }
+.reveal.show { display: block; }
+.reveal h3 { margin: 0 0 0.6rem; font-size: 0.8rem; font-weight: 700; color: var(--al-deep); text-transform: uppercase; letter-spacing: 0.05em; }
+.reveal p { margin: 0 0 0.6rem; font-size: 0.93rem; color: var(--ink); }
+.reveal p:last-child { margin-bottom: 0; }
+.reveal ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.93rem; }
+
+/* Reflection */
+.reflect { background: var(--al-tint-2); border-left: 3px solid var(--al); border-radius: 8px; padding: 1rem 1.25rem; }
+.reflect label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--al-deep); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+.reflect textarea {
+  width: 100%; font-family: inherit; font-size: 0.93rem; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.85rem;
+}
+.reflect textarea { min-height: 110px; resize: vertical; }
+.reflect textarea:focus { outline: none; border-color: var(--al); box-shadow: 0 0 0 3px rgba(230, 114, 0, 0.15); }
+
+/* Footer controls */
+.stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; margin-top: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.stage-count { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.actions { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.hint { margin: 0.75rem 0 0; font-size: 0.82rem; font-style: italic; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .wrap { padding: 1.25rem 1rem 1rem; }
+  .card { padding: 1.1rem; }
+  .header h1 { font-size: 1.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+  </svg>
+  Fullscreen
+</button>
+
+<div class="activity-scroll">
+<div class="wrap">
+
+  <header class="header">
+    <span class="header-eyebrow">Evaluating An ESL Teaching Scenario</span>
+    <h1>What do we learn from the observation?</h1>
+    <p>Work through the four stages. Sort the terms, then record your own thinking before you reveal what the observation shows.</p>
+  </header>
+
+  <div class="fullscreen-notice" id="fullscreen-notice">
+    This activity is taller than the embedded view. For the best experience, use the <strong>Fullscreen</strong> button in the top-right corner.
+  </div>
+
+  <nav class="pills" id="pills" aria-label="Activity stages"></nav>
+
+  <main class="card">
+
+    <!-- Stage 1 -->
+    <section class="panel" id="panel-0" aria-labelledby="h-0">
+      <h2 id="h-0">Receptive vs. Productive skills</h2>
+      <p class="lead">Classify each skill as Receptive or Productive, then select Check answers.</p>
+      <div class="sort-list two-col" id="sort-skills"></div>
+      <div class="check-row">
+        <button type="button" class="btn btn-primary" data-check="skills">Check answers</button>
+        <span class="status" id="status-skills" aria-live="polite"></span>
+      </div>
+      <div class="reveal" id="reveal-skills">
+        <h3>What we learn</h3>
+        <p>Receptive: reading/listening.</p>
+        <p>Productive: speaking/writing.</p>
+      </div>
+    </section>
+
+    <!-- Stage 2 -->
+    <section class="panel" id="panel-1" aria-labelledby="h-1">
+      <h2 id="h-1">Deductive vs. Inductive approach</h2>
+      <p class="resource">Read this additional resource <a href="https://ojs.deakin.edu.au/index.php/tesol/article/view/2123?articlesBySimilarityPage=5" target="_blank" rel="noopener">here</a>.</p>
+      <p class="lead">Label each description as Deductive or Inductive, then select Check answers.</p>
+      <div class="sort-list" id="sort-approach"></div>
+      <div class="check-row">
+        <button type="button" class="btn btn-primary" data-check="approach">Check answers</button>
+        <span class="status" id="status-approach" aria-live="polite"></span>
+      </div>
+      <div class="reveal" id="reveal-approach">
+        <h3>What we learn</h3>
+        <p>Deductive: grammar rules taught first and learners practice afterwards.</p>
+        <p>Inductive: learners generate the rules from examples and demonstrations in meaningful contexts.</p>
+      </div>
+    </section>
+
+    <!-- Stage 3 -->
+    <section class="panel" id="panel-2" aria-labelledby="h-2">
+      <h2 id="h-2">When and how to correct errors?</h2>
+      <p class="lead">Drawing on the observed teaching scenario, write your own thoughts first. Then reveal what the observation shows and compare.</p>
+      <div class="reflect">
+        <label for="resp-errors">Your response</label>
+        <textarea id="resp-errors" data-resp="errors" placeholder="Write your thoughts here before revealing..."></textarea>
+      </div>
+      <div class="check-row">
+        <button type="button" class="btn btn-primary" data-reveal="errors" disabled>Reveal what we learn</button>
+        <span class="status" id="status-errors" aria-live="polite">Write a response to unlock the reveal.</span>
+      </div>
+      <div class="reveal" id="reveal-errors">
+        <h3>What we learn</h3>
+        <ul>
+          <li>Draw student attention to the “hot spot” as a class without singling him/her out</li>
+          <li>Correct without interrupting their language production especially in speaking</li>
+          <li>Recast</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Stage 4 -->
+    <section class="panel" id="panel-3" aria-labelledby="h-3">
+      <h2 id="h-3">Final reflection</h2>
+      <p class="lead">Write your own final reflection on the observation first. Then reveal what we learn and compare.</p>
+      <div class="reflect">
+        <label for="resp-final">Your response</label>
+        <textarea id="resp-final" data-resp="final" placeholder="Write your thoughts here before revealing..."></textarea>
+      </div>
+      <div class="check-row">
+        <button type="button" class="btn btn-primary" data-reveal="final" disabled>Reveal what we learn</button>
+        <span class="status" id="status-final" aria-live="polite">Write a response to unlock the reveal.</span>
+      </div>
+      <div class="reveal" id="reveal-final">
+        <h3>What we learn</h3>
+        <ul>
+          <li>A good TESOL teacher constantly makes “choices” and keeps reflecting on why s/he made such a choice and what other alternative decisions could have been made.</li>
+          <li>Each learning activity/approach has to be supported by solid teaching principles stemmed from well-sounding SLA theory/research</li>
+          <li>ESOL teaching is not just “teaching a language” but also has to take into account many learner factors (e.g., motivation)</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="stage-footer">
+    <button type="button" class="btn btn-secondary" id="prev-btn">Previous</button>
+    <span class="stage-count" id="stage-count"></span>
+    <button type="button" class="btn btn-primary" id="next-btn">Next</button>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+  </div>
+  <p class="hint">Your responses are not saved automatically and will clear if you leave or refresh this page.</p>
+
+  <footer style="max-width: 920px; margin: 3rem auto 0; padding: 1.25rem 1.5rem 1rem; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.78rem; color: #94a3b8; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+    Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au" style="color: #64748b; text-decoration: underline;">Hum-EdTT@curtin.edu.au</a>
+  </footer>
+
+</div>
+</div>
+
+<script>
+(function () {
+  // ---------- Content ----------
+  var STAGES = [
+    { key: 'skills',   short: 'Receptive vs. Productive', title: 'Receptive vs. Productive skills' },
+    { key: 'approach', short: 'Deductive vs. Inductive',  title: 'Deductive vs. Inductive approach' },
+    { key: 'errors',   short: 'Correcting errors',        title: 'When and how to correct errors?' },
+    { key: 'final',    short: 'Final reflection',         title: 'Final reflection' }
+  ];
+
+  var SORTS = {
+    skills: {
+      labels: ['Receptive', 'Productive'],
+      items: [
+        { text: 'Speaking',  answer: 1 },
+        { text: 'Reading',   answer: 0 },
+        { text: 'Writing',   answer: 1 },
+        { text: 'Listening', answer: 0 }
+      ],
+      reveal: ['Receptive: reading/listening.', 'Productive: speaking/writing.']
+    },
+    approach: {
+      labels: ['Deductive', 'Inductive'],
+      items: [
+        { text: 'learners generate the rules from examples and demonstrations in meaningful contexts.', answer: 1 },
+        { text: 'grammar rules taught first and learners practice afterwards.', answer: 0 }
+      ],
+      reveal: [
+        'Deductive: grammar rules taught first and learners practice afterwards.',
+        'Inductive: learners generate the rules from examples and demonstrations in meaningful contexts.'
+      ]
+    }
+  };
+
+  var REFLECT = {
+    errors: {
+      title: 'When and how to correct errors?',
+      points: [
+        'Draw student attention to the \u201Chot spot\u201D as a class without singling him/her out',
+        'Correct without interrupting their language production especially in speaking',
+        'Recast'
+      ]
+    },
+    final: {
+      title: 'Final reflection',
+      points: [
+        'A good TESOL teacher constantly makes \u201Cchoices\u201D and keeps reflecting on why s/he made such a choice and what other alternative decisions could have been made.',
+        'Each learning activity/approach has to be supported by solid teaching principles stemmed from well-sounding SLA theory/research',
+        'ESOL teaching is not just \u201Cteaching a language\u201D but also has to take into account many learner factors (e.g., motivation)'
+      ]
+    }
+  };
+
+  // ---------- State (session only) ----------
+  var state, current = 0;
+  function freshState() {
+    return {
+      skills:   { picks: [null, null, null, null], checked: false, solved: false },
+      approach: { picks: [null, null],             checked: false, solved: false },
+      errors:   { revealed: false },
+      final:    { revealed: false }
+    };
+  }
+  state = freshState();
+
+  // ---------- Helpers ----------
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function stageDone(i) {
+    var k = STAGES[i].key;
+    return (k === 'skills' || k === 'approach') ? state[k].solved : state[k].revealed;
+  }
+
+  // ---------- Pills ----------
+  var pillsEl = $('#pills');
+  STAGES.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill';
+    b.dataset.i = i;
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + esc(s.short) + '</span>';
+    b.addEventListener('click', function () { goTo(i); });
+    pillsEl.appendChild(b);
+  });
+
+  // ---------- Sorting render ----------
+  function renderSort(key) {
+    var cfg = SORTS[key], st = state[key], host = $('#sort-' + key);
+    host.innerHTML = '';
+    cfg.items.forEach(function (item, i) {
+      var pick = st.picks[i];
+      var div = document.createElement('div');
+      div.className = 'sort-item';
+      var fb = '';
+      if (st.checked && pick !== null) {
+        if (pick === item.answer) { div.classList.add('correct'); fb = 'Correct'; }
+        else { div.classList.add('wrong'); fb = 'Not quite \u2013 reconsider this one'; }
+      }
+      var p = document.createElement('p');
+      p.className = 'sort-text';
+      p.id = 'st-' + key + '-' + i;
+      p.textContent = item.text;
+      var grp = document.createElement('div');
+      grp.className = 'sort-choices';
+      grp.setAttribute('role', 'group');
+      grp.setAttribute('aria-labelledby', p.id);
+      cfg.labels.forEach(function (lab, li) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice';
+        btn.textContent = lab;
+        btn.setAttribute('aria-pressed', pick === li ? 'true' : 'false');
+        btn.disabled = st.solved;
+        btn.addEventListener('click', function () {
+          st.picks[i] = li;
+          st.checked = false;
+          $('#status-' + key).textContent = '';
+          $('#status-' + key).classList.remove('good');
+          renderSort(key);
+          var again = $all('.sort-item', $('#sort-' + key))[i];
+          if (again) { var nb = $all('.choice', again)[li]; if (nb) nb.focus(); }
+        });
+        grp.appendChild(btn);
+      });
+      var f = document.createElement('p');
+      f.className = 'sort-feedback';
+      f.textContent = fb;
+      div.appendChild(p); div.appendChild(grp); div.appendChild(f);
+      host.appendChild(div);
+    });
+  }
+
+  function checkSort(key) {
+    var cfg = SORTS[key], st = state[key], status = $('#status-' + key);
+    if (st.picks.some(function (p) { return p === null; })) {
+      status.textContent = 'Classify every item before checking.';
+      status.classList.remove('good');
+      return;
+    }
+    st.checked = true;
+    var right = cfg.items.filter(function (it, i) { return st.picks[i] === it.answer; }).length;
+    st.solved = right === cfg.items.length;
+    renderSort(key);
+    if (st.solved) {
+      status.textContent = 'All correct!';
+      status.classList.add('good');
+      $('#reveal-' + key).classList.add('show');
+      $('[data-check="' + key + '"]').disabled = true;
+    } else {
+      status.textContent = right + ' of ' + cfg.items.length + ' correct. Change the items marked red and check again.';
+      status.classList.remove('good');
+    }
+    updateUI();
+  }
+
+  $all('[data-check]').forEach(function (b) {
+    b.addEventListener('click', function () { checkSort(b.dataset.check); });
+  });
+
+  // ---------- Reflection ----------
+  $all('[data-resp]').forEach(function (ta) {
+    var key = ta.dataset.resp;
+    var btn = $('[data-reveal="' + key + '"]');
+    ta.addEventListener('input', function () {
+      if (state[key].revealed) return;
+      var has = ta.value.trim().length > 0;
+      btn.disabled = !has;
+      $('#status-' + key).textContent = has ? '' : 'Write a response to unlock the reveal.';
+    });
+    btn.addEventListener('click', function () {
+      state[key].revealed = true;
+      $('#reveal-' + key).classList.add('show');
+      btn.disabled = true;
+      var s = $('#status-' + key);
+      s.textContent = 'Compare your response with what we learn below.';
+      s.classList.add('good');
+      updateUI();
+    });
+  });
+
+  // ---------- Navigation ----------
+  function goTo(i) {
+    current = Math.max(0, Math.min(STAGES.length - 1, i));
+    $all('.panel').forEach(function (p, idx) { p.classList.toggle('active', idx === current); });
+    updateUI();
+    var sc = $('.activity-scroll'); if (sc) sc.scrollTop = 0;
+    if (window.checkOverflow) window.checkOverflow();
+  }
+  function updateUI() {
+    $all('.pill').forEach(function (p, i) {
+      p.classList.toggle('done', stageDone(i));
+      if (i === current) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+      var num = $('.num', p);
+      num.textContent = stageDone(i) ? '\u2713' : (i + 1);
+    });
+    $('#prev-btn').disabled = current === 0;
+    $('#next-btn').disabled = current === STAGES.length - 1;
+    $('#stage-count').textContent = 'Stage ' + (current + 1) + ' of ' + STAGES.length;
+    if (window.checkOverflow) window.checkOverflow();
+  }
+  $('#prev-btn').addEventListener('click', function () { goTo(current - 1); });
+  $('#next-btn').addEventListener('click', function () { goTo(current + 1); });
+
+  // ---------- Reset ----------
+  function hasContent() {
+    return state.skills.picks.concat(state.approach.picks).some(function (p) { return p !== null; }) ||
+      $('#resp-errors').value.trim() || $('#resp-final').value.trim();
+  }
+  $('#reset-btn').addEventListener('click', function () {
+    if (hasContent() && !confirm('Reset all of your responses for this activity?')) return;
+    state = freshState();
+    ['skills', 'approach'].forEach(function (k) {
+      renderSort(k);
+      $('#reveal-' + k).classList.remove('show');
+      var s = $('#status-' + k); s.textContent = ''; s.classList.remove('good');
+      $('[data-check="' + k + '"]').disabled = false;
+    });
+    ['errors', 'final'].forEach(function (k) {
+      $('#resp-' + k).value = '';
+      $('#reveal-' + k).classList.remove('show');
+      $('[data-reveal="' + k + '"]').disabled = true;
+      var s = $('#status-' + k); s.textContent = 'Write a response to unlock the reveal.'; s.classList.remove('good');
+    });
+    goTo(0);
+  });
+
+  // ---------- Fullscreen expand (only when content exceeds 1088 x 637) ----------
+  (function () {
+    var HEIGHT_THRESHOLD = 637, WIDTH_THRESHOLD = 1088;
+    var btn = document.getElementById('fullscreen-btn');
+    var notice = document.getElementById('fullscreen-notice');
+    var content = document.querySelector('.activity-scroll > .wrap');
+    function checkOverflow() {
+      notice.style.display = 'none';
+      var tooTall = content.offsetHeight > HEIGHT_THRESHOLD;
+      var tooWide = content.scrollWidth > WIDTH_THRESHOLD;
+      var exceeds = tooTall || tooWide;
+      btn.style.display = exceeds ? 'flex' : 'none';
+      notice.style.display = exceeds ? 'block' : 'none';
+    }
+    window.checkOverflow = checkOverflow;
+    btn.addEventListener('click', function () { window.open(window.location.href, '_blank'); });
+    window.addEventListener('load', checkOverflow);
+    window.addEventListener('resize', checkOverflow);
+  })();
+
+  // ---------- Init ----------
+  renderSort('skills');
+  renderSort('approach');
+  goTo(0);
+})();
+</script>
+</body>
+</html>
