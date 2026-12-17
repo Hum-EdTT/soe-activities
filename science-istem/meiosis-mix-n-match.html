@@ -97,40 +97,6 @@
     flex-shrink: 0;
   }
 
-  /* ===== Fullscreen pattern (only shown when content exceeds 1088 x 637) ===== */
-  .fullscreen-btn {
-    position: fixed;
-    top: 1rem; right: 1rem;
-    z-index: 999;
-    display: none;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ink);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.5rem 0.9rem;
-    box-shadow: var(--shadow-md);
-    cursor: pointer;
-  }
-  .fullscreen-btn:hover { background: var(--line-soft); }
-  .fullscreen-btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
-  .fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-  .fullscreen-notice {
-    display: none;
-    background: var(--sci-tint);
-    border-left: 3px solid var(--sci);
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-    margin-bottom: 0.75rem;
-  }
-
   .hint {
     margin: 0 0 0.75rem;
     text-align: center;
@@ -342,16 +308,6 @@
 </head>
 <body>
 
-<button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
-    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
-    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
-    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
-  </svg>
-  Fullscreen
-</button>
-
 <div class="activity-scroll">
   <div class="wrap">
 
@@ -360,10 +316,6 @@
       <h1>Meiosis Mix n Match</h1>
       <p>Match the right term to the description.</p>
     </header>
-
-    <div class="fullscreen-notice" id="fullscreen-notice">
-      This activity is taller than the embedded view. For the best experience, use the <strong>Fullscreen</strong> button in the top-right corner.
-    </div>
 
     <p class="hint">Select the box under each term to choose its description.</p>
 
@@ -561,7 +513,6 @@
       var el = document.querySelector('[data-id="' + lastFocus + '"]');
       if (el && el.focus) el.focus();
     }
-    if (window.checkOverflow) window.checkOverflow();
   }
 
   /* ---------- Modal ---------- */
@@ -680,28 +631,6 @@
     if (hasContent && !window.confirm('Reset your matches and start again?')) return;
     reset();
   });
-
-  /* ---------- Fullscreen pattern ---------- */
-  (function () {
-    var HEIGHT_THRESHOLD = 637;
-    var WIDTH_THRESHOLD = 1088;
-    var btn = document.getElementById('fullscreen-btn');
-    var notice = document.getElementById('fullscreen-notice');
-    var content = document.querySelector('.activity-scroll > .wrap');
-
-    function checkOverflow() {
-      notice.style.display = 'none';
-      var isTooTall = content.offsetHeight > HEIGHT_THRESHOLD;
-      var isTooWide = content.scrollWidth > WIDTH_THRESHOLD;
-      var exceeds = isTooTall || isTooWide;
-      btn.style.display = exceeds ? 'flex' : 'none';
-      notice.style.display = exceeds ? 'block' : 'none';
-    }
-    window.checkOverflow = checkOverflow;
-    btn.addEventListener('click', function () { window.open(window.location.href, '_blank'); });
-    window.addEventListener('load', checkOverflow);
-    window.addEventListener('resize', checkOverflow);
-  })();
 
   reset();
 })();
