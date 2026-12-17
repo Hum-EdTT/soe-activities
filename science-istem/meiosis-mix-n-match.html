@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meiosis Mix n Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Science & iSTEM palette */
+    --sci: #3E586F;
+    --sci-dark: #354b5e;
+    --sci-deep: #283948;
+    --sci-tint: #e6ecf1;
+    --sci-tint-2: #f2f5f7;
+    --accent: #c5cdd4;
+    /* Neutrals (shared across all subject areas) */
+    --ink: #102528;
+    --ink-soft: #2c4045;
+    --muted: #5a6e71;
+    --line: #d8e3e4;
+    --line-soft: #e8eeef;
+    --bg: #f5f8f8;
+    --card: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(40, 57, 72, 0.04), 0 2px 6px rgba(40, 57, 72, 0.05);
+    --shadow-md: 0 4px 12px rgba(40, 57, 72, 0.08), 0 12px 32px rgba(40, 57, 72, 0.07);
+    --primary-grad: linear-gradient(135deg, #3E586F 0%, #354b5e 100%);
+    /* Term accents */
+    --teal: #2a8a93;       --teal-tint: #e6f0f1;   --teal-deep: #1b6a72;
+    --terra: #cc6b3a;      --terra-tint: #fbf0e9;  --terra-deep: #a85528;
+    --purple: #6d4a8a;     --purple-tint: #efe9f4; --purple-deep: #523770;
+    /* Universal score colours */
+    --good: #10b981; --good-tint: #ecfdf5; --good-deep: #047857;
+    --bad: #ef4444;  --bad-tint: #fef2f2;  --bad-deep: #b91c1c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .activity-scroll {
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 1rem;
+  }
+
+  /* ===== Header ===== */
+  .header { text-align: center; margin-bottom: 1.25rem; }
+  .header h1 {
+    margin: 0 0 0.6rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .header p { margin: 0 auto; max-width: 100%; color: var(--ink-soft); font-size: 0.98rem; }
+
+  .header-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: fit-content;
+    margin: 0 auto 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--sci-tint);
+    color: var(--sci-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .header-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sci);
+    flex-shrink: 0;
+  }
+
+  /* ===== Fullscreen pattern (only shown when content exceeds 1088 x 637) ===== */
+  .fullscreen-btn {
+    position: fixed;
+    top: 1rem; right: 1rem;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+  .fullscreen-btn:hover { background: var(--line-soft); }
+  .fullscreen-btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .fullscreen-notice {
+    display: none;
+    background: var(--sci-tint);
+    border-left: 3px solid var(--sci);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.25rem;
+  }
+
+  /* ===== Instruction bar ===== */
+  .instructions {
+    background: var(--sci-tint);
+    border-left: 3px solid var(--sci);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .instructions strong { color: var(--sci-deep); }
+
+  /* ===== Layout ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .section-label {
+    margin: 1.5rem 0 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  /* ===== Term cards ===== */
+  .term-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--c);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .term-card[data-term="seg"] { --c: var(--teal);   --c-tint: var(--teal-tint);   --c-deep: var(--teal-deep); }
+  .term-card[data-term="rec"] { --c: var(--terra);  --c-tint: var(--terra-tint);  --c-deep: var(--terra-deep); }
+  .term-card[data-term="mut"] { --c: var(--purple); --c-tint: var(--purple-tint); --c-deep: var(--purple-deep); }
+
+  .term-art {
+    background: var(--c-tint);
+    border-radius: 10px;
+    padding: 0.5rem;
+  }
+  .term-art svg { display: block; width: 100%; height: 96px; }
+
+  .term-name {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--c-deep);
+    text-align: center;
+  }
+
+  /* ===== Drop slot ===== */
+  .slot {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    border: 2px dashed var(--accent);
+    border-radius: 10px;
+    background: var(--sci-tint-2);
+    padding: 0.4rem;
+    font: inherit;
+    color: var(--muted);
+    text-align: center;
+    width: 100%;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .slot.is-empty { align-items: center; font-size: 0.85rem; }
+  .slot.is-target { border-color: var(--sci); background: var(--sci-tint); }
+  .slot.drag-over { border-color: var(--sci); background: var(--sci-tint); border-style: solid; }
+  .slot:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .slot.is-correct { border: 2px solid var(--good); background: var(--good-tint); cursor: default; }
+  .slot.is-incorrect { border: 2px solid var(--bad); background: var(--bad-tint); }
+
+  /* ===== Description cards ===== */
+  .desc {
+    text-align: left;
+    font: inherit;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    box-shadow: var(--shadow-sm);
+    cursor: grab;
+    width: 100%;
+    display: block;
+  }
+  .desc p { margin: 0 0 0.5rem; }
+  .desc p:last-child { margin-bottom: 0; }
+  .desc:hover { border-color: var(--sci); }
+  .desc:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .desc.is-selected { border-color: var(--sci); box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.2); background: var(--sci-tint-2); }
+  .desc.is-dragging { opacity: 0.45; }
+  .slot .desc { border: none; box-shadow: none; background: transparent; padding: 0.4rem 0.5rem; cursor: pointer; }
+  .slot.is-correct .desc, .slot.is-incorrect .desc { background: transparent; }
+  .slot.is-correct .desc { cursor: default; }
+
+  .verdict {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .is-correct .verdict { color: var(--good-deep); }
+  .is-incorrect .verdict { color: var(--bad-deep); }
+
+  /* ===== Bank ===== */
+  .bank {
+    min-height: 90px;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .bank.drag-over { border-color: var(--sci); background: var(--sci-tint-2); }
+  .bank-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    align-self: center;
+  }
+
+  /* ===== Actions ===== */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .btn:hover:not(:disabled) { background: var(--line-soft); }
+  .btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(62, 88, 111, 0.22);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #354b5e 0%, #283948 100%); }
+
+  .status {
+    flex: 1 1 220px;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .status.ok { color: var(--good-deep); }
+  .status.warn { color: var(--bad-deep); }
+
+  footer {
+    max-width: 1000px;
+    margin: 3rem auto 0;
+    padding: 1.25rem 1.5rem 1rem;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+  footer a { color: #64748b; text-decoration: underline; }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .term-art svg { height: 80px; }
+    .slot { min-height: 90px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+  </svg>
+  Fullscreen
+</button>
+
+<div class="activity-scroll">
+  <div class="wrap">
+
+    <header class="header">
+      <span class="header-eyebrow">Matching Activity</span>
+      <h1>Meiosis Mix n Match</h1>
+      <p>Match the right term to the description.</p>
+    </header>
+
+    <div class="fullscreen-notice" id="fullscreen-notice">
+      This activity is taller than the embedded view. For the best experience, use the <strong>Fullscreen</strong> button in the top-right corner.
+    </div>
+
+    <div class="instructions">
+      <strong>How to play:</strong> drag a description onto a term. You can also select a description, then select a term. Select a placed description to send it back.
+    </div>
+
+    <div class="grid" id="terms"></div>
+
+    <h2 class="section-label" id="bank-label">Descriptions</h2>
+    <div class="grid bank" id="bank" aria-labelledby="bank-label"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="check-btn" disabled>Check Answers</button>
+      <button type="button" class="btn" id="retry-btn" hidden>Try Incorrect Again</button>
+      <button type="button" class="btn" id="reset-btn">Reset</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <footer>
+      Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au">Hum-EdTT@curtin.edu.au</a>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------- Content (verbatim from SME) ---------- */
+  var TERMS = [
+    {
+      key: 'seg',
+      name: 'Segregation',
+      art: '<svg viewBox="0 0 120 80" role="img" aria-label="A cell with chromosomes moving to opposite poles">' +
+        '<ellipse cx="60" cy="40" rx="54" ry="32" fill="#ffffff" stroke="#2a8a93" stroke-width="2"/>' +
+        '<line x1="60" y1="12" x2="60" y2="68" stroke="#2a8a93" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+        '<rect x="20" y="24" width="7" height="26" rx="3.5" fill="#2a8a93"/>' +
+        '<rect x="31" y="32" width="7" height="26" rx="3.5" fill="#cc6b3a"/>' +
+        '<rect x="82" y="24" width="7" height="26" rx="3.5" fill="#cc6b3a"/>' +
+        '<rect x="93" y="32" width="7" height="26" rx="3.5" fill="#2a8a93"/>' +
+        '<path d="M52 40 H44 M44 40 l4 -4 M44 40 l4 4" fill="none" stroke="#1b6a72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M68 40 H76 M76 40 l-4 -4 M76 40 l-4 4" fill="none" stroke="#1b6a72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>',
+      desc: ['Offspring inherit one member of each pair of genes from each parent. Gene copies are randomly allocated to the gametes during anaphase I and anaphase II. This mixing changes the proportion of genotypes in a population.']
+    },
+    {
+      key: 'rec',
+      name: 'Recombination (Crossing Over)',
+      art: '<svg viewBox="0 0 120 80" role="img" aria-label="Two chromosomes swapping sections where they cross">' +
+        '<rect x="38" y="6" width="12" height="32" rx="6" fill="#2a8a93"/>' +
+        '<rect x="70" y="6" width="12" height="32" rx="6" fill="#cc6b3a"/>' +
+        '<rect x="38" y="42" width="12" height="32" rx="6" fill="#cc6b3a"/>' +
+        '<rect x="70" y="42" width="12" height="32" rx="6" fill="#2a8a93"/>' +
+        '<path d="M50 38 C60 38 60 42 70 42" fill="none" stroke="#a85528" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M70 38 C60 38 60 42 50 42" fill="none" stroke="#1b6a72" stroke-width="3" stroke-linecap="round"/>' +
+        '</svg>',
+      desc: ['During meiosis, sections of chromosomes may swap with sections of the homologous pair, producing new combinations of genes in the gametes. This occurs during prophase I. Recombination rates may vary.']
+    },
+    {
+      key: 'mut',
+      name: 'Mutation',
+      art: '<svg viewBox="0 0 120 80" role="img" aria-label="A DNA strand with one changed section">' +
+        '<path d="M8 40 Q23 12 38 40 T68 40 T98 40" fill="none" stroke="#6d4a8a" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M8 40 Q23 68 38 40 T68 40 T98 40" fill="none" stroke="#9b7bb5" stroke-width="3" stroke-linecap="round"/>' +
+        '<line x1="23" y1="27" x2="23" y2="53" stroke="#9b7bb5" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<line x1="83" y1="27" x2="83" y2="53" stroke="#9b7bb5" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<line x1="53" y1="27" x2="53" y2="53" stroke="#cc6b3a" stroke-width="4" stroke-linecap="round"/>' +
+        '<polygon points="53,6 56,13 63,13 57.5,17.5 59.5,25 53,20.5 46.5,25 48.5,17.5 43,13 50,13" fill="#cc6b3a" transform="translate(0,-2) scale(1)"/>' +
+        '</svg>',
+      desc: [
+        'Mutations are due to errors in the duplication of genetic material during the replication phase.',
+        'Mutations may be beneficial, deleterious or have no measurable effect on survival or reproduction.',
+        'Mutations may affect somatic cells or germ lines, with the latter being capable of inheritance by the next generation.',
+        'Mutation rates vary enormously, and some have environmental causes, e.g., radiation, chemical.'
+      ]
+    }
+  ];
+
+  /* ---------- State ---------- */
+  var order = [];          // shuffled description keys
+  var placed = {};         // termKey -> descKey | null
+  var locked = {};         // termKey -> true once confirmed correct
+  var marks = {};          // termKey -> 'correct' | 'incorrect'
+  var selected = null;     // descKey currently selected
+  var dragKey = null;
+  var statusMsg = '';
+  var statusClass = '';
+  var lastFocus = null;
+
+  var termsEl = document.getElementById('terms');
+  var bankEl = document.getElementById('bank');
+  var checkBtn = document.getElementById('check-btn');
+  var retryBtn = document.getElementById('retry-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var statusEl = document.getElementById('status');
+
+  function byKey(k) { return TERMS.filter(function (t) { return t.key === k; })[0]; }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function reset() {
+    order = shuffle(TERMS.map(function (t) { return t.key; }));
+    placed = {}; locked = {}; marks = {};
+    TERMS.forEach(function (t) { placed[t.key] = null; });
+    selected = null; statusMsg = ''; statusClass = '';
+    render();
+  }
+
+  function placedKeys() {
+    return TERMS.map(function (t) { return placed[t.key]; }).filter(Boolean);
+  }
+
+  function descHtml(key, extraClass) {
+    var d = byKey(key).desc.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    return d;
+  }
+
+  /* ---------- Rendering ---------- */
+  function render() {
+    // Terms
+    termsEl.innerHTML = '';
+    TERMS.forEach(function (t) {
+      var card = document.createElement('div');
+      card.className = 'term-card';
+      card.setAttribute('data-term', t.key);
+
+      var art = document.createElement('div');
+      art.className = 'term-art';
+      art.innerHTML = t.art;
+      card.appendChild(art);
+
+      var h = document.createElement('h2');
+      h.className = 'term-name';
+      h.textContent = t.name;
+      h.id = 'term-' + t.key;
+      card.appendChild(h);
+
+      var slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.setAttribute('data-slot', t.key);
+      slot.setAttribute('role', 'group');
+      slot.setAttribute('aria-labelledby', 'term-' + t.key);
+
+      var dk = placed[t.key];
+      if (dk) {
+        if (marks[t.key]) slot.classList.add(marks[t.key] === 'correct' ? 'is-correct' : 'is-incorrect');
+        var inner = document.createElement('button');
+        inner.type = 'button';
+        inner.className = 'desc';
+        inner.setAttribute('data-id', 'placed-' + dk);
+        inner.setAttribute('data-desc', dk);
+        inner.innerHTML = descHtml(dk);
+        if (marks[t.key]) {
+          var v = document.createElement('span');
+          v.className = 'verdict';
+          v.textContent = marks[t.key] === 'correct' ? '\u2713 Correct match' : '\u2717 Not quite \u2013 try another';
+          inner.appendChild(v);
+        }
+        if (locked[t.key]) {
+          inner.setAttribute('aria-disabled', 'true');
+        } else {
+          inner.draggable = true;
+          inner.setAttribute('aria-label', 'Placed on ' + t.name + '. Press to send back.');
+          inner.addEventListener('click', function () { onPlacedClick(t.key); });
+          inner.addEventListener('dragstart', function (e) { startDrag(e, dk, inner); });
+          inner.addEventListener('dragend', endDrag);
+        }
+        slot.appendChild(inner);
+      } else {
+        slot.classList.add('is-empty');
+        slot.setAttribute('tabindex', '0');
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('aria-label', 'Empty. Place a description on ' + t.name);
+        slot.setAttribute('data-id', 'slot-' + t.key);
+        slot.textContent = selected ? 'Select to place here' : 'Drop description here';
+        if (selected) slot.classList.add('is-target');
+        slot.addEventListener('click', function () { onSlotClick(t.key); });
+        slot.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSlotClick(t.key); }
+        });
+      }
+
+      slot.addEventListener('dragover', function (e) {
+        if (dragKey && !locked[t.key]) { e.preventDefault(); slot.classList.add('drag-over'); }
+      });
+      slot.addEventListener('dragleave', function () { slot.classList.remove('drag-over'); });
+      slot.addEventListener('drop', function (e) {
+        e.preventDefault();
+        slot.classList.remove('drag-over');
+        if (dragKey) place(t.key, dragKey);
+      });
+
+      card.appendChild(slot);
+      termsEl.appendChild(card);
+    });
+
+    // Bank
+    bankEl.innerHTML = '';
+    var inUse = placedKeys();
+    var remaining = order.filter(function (k) { return inUse.indexOf(k) === -1; });
+    if (!remaining.length) {
+      var empty = document.createElement('p');
+      empty.className = 'bank-empty';
+      empty.textContent = 'All descriptions are placed.';
+      bankEl.appendChild(empty);
+    }
+    remaining.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'desc' + (selected === k ? ' is-selected' : '');
+      b.draggable = true;
+      b.setAttribute('data-id', 'bank-' + k);
+      b.setAttribute('aria-pressed', selected === k ? 'true' : 'false');
+      b.innerHTML = descHtml(k);
+      b.addEventListener('click', function () {
+        lastFocus = 'bank-' + k;
+        selected = (selected === k) ? null : k;
+        render();
+      });
+      b.addEventListener('dragstart', function (e) { startDrag(e, k, b); });
+      b.addEventListener('dragend', endDrag);
+      bankEl.appendChild(b);
+    });
+
+    // Buttons + status
+    var allPlaced = placedKeys().length === TERMS.length;
+    var anyUnchecked = TERMS.some(function (t) { return placed[t.key] && !marks[t.key]; });
+    checkBtn.disabled = !(allPlaced && anyUnchecked);
+    var anyIncorrect = TERMS.some(function (t) { return marks[t.key] === 'incorrect'; });
+    retryBtn.hidden = !anyIncorrect;
+    statusEl.textContent = statusMsg;
+    statusEl.className = 'status ' + statusClass;
+
+    if (lastFocus) {
+      var el = document.querySelector('[data-id="' + lastFocus + '"]');
+      if (el) el.focus();
+    }
+    if (window.checkOverflow) window.checkOverflow();
+  }
+
+  /* ---------- Actions ---------- */
+  function clearMarksForEdit() {
+    TERMS.forEach(function (t) { if (marks[t.key] === 'incorrect') delete marks[t.key]; });
+    statusMsg = ''; statusClass = '';
+  }
+
+  function place(termKey, descKey) {
+    if (locked[termKey]) return;
+    // remove descKey from wherever it currently is
+    TERMS.forEach(function (t) { if (placed[t.key] === descKey && !locked[t.key]) placed[t.key] = null; });
+    clearMarksForEdit();
+    placed[termKey] = descKey; // anything previously there returns to the bank automatically
+    delete marks[termKey];
+    selected = null;
+    lastFocus = 'placed-' + descKey;
+    render();
+  }
+
+  function onSlotClick(termKey) {
+    if (!selected) {
+      statusMsg = 'Select a description first, then select a term.';
+      statusClass = '';
+      lastFocus = 'slot-' + termKey;
+      render();
+      return;
+    }
+    place(termKey, selected);
+  }
+
+  function onPlacedClick(termKey) {
+    if (locked[termKey]) return;
+    var k = placed[termKey];
+    if (selected && selected !== k) {
+      place(termKey, selected);
+      return;
+    }
+    placed[termKey] = null;
+    delete marks[termKey];
+    clearMarksForEdit();
+    selected = null;
+    lastFocus = 'bank-' + k;
+    render();
+  }
+
+  function startDrag(e, key, el) {
+    dragKey = key;
+    selected = null;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', key); } catch (err) {}
+    setTimeout(function () { el.classList.add('is-dragging'); }, 0);
+  }
+  function endDrag() {
+    dragKey = null;
+    var d = document.querySelectorAll('.is-dragging, .drag-over');
+    for (var i = 0; i < d.length; i++) d[i].classList.remove('is-dragging', 'drag-over');
+  }
+
+  bankEl.addEventListener('dragover', function (e) {
+    if (dragKey) { e.preventDefault(); bankEl.classList.add('drag-over'); }
+  });
+  bankEl.addEventListener('dragleave', function () { bankEl.classList.remove('drag-over'); });
+  bankEl.addEventListener('drop', function (e) {
+    e.preventDefault();
+    bankEl.classList.remove('drag-over');
+    if (!dragKey) return;
+    TERMS.forEach(function (t) { if (placed[t.key] === dragKey && !locked[t.key]) { placed[t.key] = null; delete marks[t.key]; } });
+    clearMarksForEdit();
+    lastFocus = 'bank-' + dragKey;
+    dragKey = null;
+    render();
+  });
+
+  checkBtn.addEventListener('click', function () {
+    var correct = 0;
+    TERMS.forEach(function (t) {
+      if (!placed[t.key]) return;
+      if (placed[t.key] === t.key) { marks[t.key] = 'correct'; locked[t.key] = true; correct++; }
+      else { marks[t.key] = 'incorrect'; }
+    });
+    var total = TERMS.length;
+    var nowCorrect = TERMS.filter(function (t) { return marks[t.key] === 'correct'; }).length;
+    if (nowCorrect === total) {
+      statusMsg = 'Well done! All ' + total + ' matches are correct.';
+      statusClass = 'ok';
+    } else {
+      statusMsg = nowCorrect + ' of ' + total + ' correct. Use \u201CTry Incorrect Again\u201D to fix the others.';
+      statusClass = 'warn';
+    }
+    lastFocus = null;
+    render();
+  });
+
+  retryBtn.addEventListener('click', function () {
+    TERMS.forEach(function (t) {
+      if (marks[t.key] === 'incorrect') { placed[t.key] = null; delete marks[t.key]; }
+    });
+    statusMsg = 'Incorrect matches have been returned to the descriptions list.';
+    statusClass = '';
+    lastFocus = null;
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    var hasContent = placedKeys().length > 0;
+    if (hasContent && !window.confirm('Reset your matches and start again?')) return;
+    lastFocus = null;
+    reset();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && selected) { selected = null; lastFocus = null; render(); }
+  });
+
+  /* ---------- Fullscreen pattern ---------- */
+  (function () {
+    var HEIGHT_THRESHOLD = 637;
+    var WIDTH_THRESHOLD = 1088;
+    var btn = document.getElementById('fullscreen-btn');
+    var notice = document.getElementById('fullscreen-notice');
+    var content = document.querySelector('.activity-scroll > .wrap');
+
+    function checkOverflow() {
+      notice.style.display = 'none';
+      var isTooTall = content.offsetHeight > HEIGHT_THRESHOLD;
+      var isTooWide = content.scrollWidth > WIDTH_THRESHOLD;
+      var exceeds = isTooTall || isTooWide;
+      btn.style.display = exceeds ? 'flex' : 'none';
+      notice.style.display = exceeds ? 'block' : 'none';
+    }
+    window.checkOverflow = checkOverflow;
+    btn.addEventListener('click', function () { window.open(window.location.href, '_blank'); });
+    window.addEventListener('load', checkOverflow);
+    window.addEventListener('resize', checkOverflow);
+  })();
+
+  reset();
+})();
+</script>
+</body>
+</html>
