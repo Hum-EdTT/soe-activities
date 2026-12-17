@@ -59,19 +59,19 @@
   .wrap {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 1.75rem 1.5rem 1rem;
+    padding: 1rem 1.5rem 0.5rem;
   }
 
-  /* ===== Header ===== */
-  .header { text-align: center; margin-bottom: 1.25rem; }
+  /* ===== Header (compact) ===== */
+  .header { text-align: center; margin-bottom: 0.75rem; }
   .header h1 {
-    margin: 0 0 0.6rem;
-    font-size: 1.9rem;
+    margin: 0 0 0.3rem;
+    font-size: 1.5rem;
     font-weight: 800;
     letter-spacing: -0.025em;
     color: var(--ink);
   }
-  .header p { margin: 0 auto; max-width: 100%; color: var(--ink-soft); font-size: 0.98rem; }
+  .header p { margin: 0 auto; max-width: 100%; color: var(--ink-soft); font-size: 0.92rem; }
 
   .header-eyebrow {
     display: flex;
@@ -79,12 +79,12 @@
     justify-content: center;
     gap: 0.35rem;
     width: fit-content;
-    margin: 0 auto 0.75rem;
-    padding: 0.3rem 0.75rem;
+    margin: 0 auto 0.5rem;
+    padding: 0.25rem 0.7rem;
     border-radius: 999px;
     background: var(--sci-tint);
     color: var(--sci-deep);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -124,37 +124,25 @@
     display: none;
     background: var(--sci-tint);
     border-left: 3px solid var(--sci);
-    padding: 0.75rem 1rem;
+    padding: 0.6rem 1rem;
     border-radius: 8px;
     font-size: 0.85rem;
     color: var(--ink-soft);
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
-  /* ===== Instruction bar ===== */
-  .instructions {
-    background: var(--sci-tint);
-    border-left: 3px solid var(--sci);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
+  .hint {
+    margin: 0 0 0.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
   }
-  .instructions strong { color: var(--sci-deep); }
 
   /* ===== Layout ===== */
   .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-  .section-label {
-    margin: 1.5rem 0 0.6rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--ink);
-    letter-spacing: -0.01em;
+    gap: 0.9rem;
   }
 
   /* ===== Term cards ===== */
@@ -164,10 +152,10 @@
     border-top: 4px solid var(--c);
     border-radius: 14px;
     box-shadow: var(--shadow-sm);
-    padding: 1rem;
+    padding: 0.75rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
   .term-card[data-term="seg"] { --c: var(--teal);   --c-tint: var(--teal-tint);   --c-deep: var(--teal-deep); }
   .term-card[data-term="rec"] { --c: var(--terra);  --c-tint: var(--terra-tint);  --c-deep: var(--terra-deep); }
@@ -176,96 +164,59 @@
   .term-art {
     background: var(--c-tint);
     border-radius: 10px;
-    padding: 0.5rem;
+    padding: 0.3rem;
   }
-  .term-art svg { display: block; width: 100%; height: 96px; }
+  .term-art svg { display: block; width: 100%; height: 64px; }
 
   .term-name {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.02rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--c-deep);
     text-align: center;
   }
 
-  /* ===== Drop slot ===== */
+  /* ===== Slot (opens the modal) ===== */
   .slot {
     flex: 1;
-    min-height: 120px;
+    min-height: 84px;
     display: flex;
+    flex-direction: column;
     align-items: stretch;
     justify-content: center;
     border: 2px dashed var(--accent);
     border-radius: 10px;
     background: var(--sci-tint-2);
-    padding: 0.4rem;
+    padding: 0.5rem 0.65rem;
     font: inherit;
-    color: var(--muted);
-    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    text-align: left;
     width: 100%;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .slot.is-empty { align-items: center; font-size: 0.85rem; }
-  .slot.is-target { border-color: var(--sci); background: var(--sci-tint); }
-  .slot.drag-over { border-color: var(--sci); background: var(--sci-tint); border-style: solid; }
+  .slot:hover { border-color: var(--sci); background: var(--sci-tint); }
   .slot:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .slot.is-empty { align-items: center; color: var(--sci-deep); font-weight: 600; font-size: 0.88rem; text-align: center; }
+  .slot.is-empty .plus {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--sci); color: #fff; font-size: 1rem; line-height: 1;
+    margin-bottom: 0.3rem;
+  }
   .slot.is-correct { border: 2px solid var(--good); background: var(--good-tint); cursor: default; }
   .slot.is-incorrect { border: 2px solid var(--bad); background: var(--bad-tint); }
 
-  /* ===== Description cards ===== */
-  .desc {
-    text-align: left;
-    font: inherit;
-    font-size: 0.86rem;
-    line-height: 1.5;
-    color: var(--ink-soft);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 0.8rem 0.9rem;
-    box-shadow: var(--shadow-sm);
-    cursor: grab;
-    width: 100%;
-    display: block;
-  }
-  .desc p { margin: 0 0 0.5rem; }
-  .desc p:last-child { margin-bottom: 0; }
-  .desc:hover { border-color: var(--sci); }
-  .desc:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
-  .desc.is-selected { border-color: var(--sci); box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.2); background: var(--sci-tint-2); }
-  .desc.is-dragging { opacity: 0.45; }
-  .slot .desc { border: none; box-shadow: none; background: transparent; padding: 0.4rem 0.5rem; cursor: pointer; }
-  .slot.is-correct .desc, .slot.is-incorrect .desc { background: transparent; }
-  .slot.is-correct .desc { cursor: default; }
+  .para { display: block; margin-bottom: 0.4rem; }
+  .para:last-of-type { margin-bottom: 0; }
 
-  .verdict {
-    display: block;
-    margin-top: 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
+  .verdict { display: block; margin-top: 0.4rem; font-size: 0.76rem; font-weight: 700; }
   .is-correct .verdict { color: var(--good-deep); }
   .is-incorrect .verdict { color: var(--bad-deep); }
-
-  /* ===== Bank ===== */
-  .bank {
-    min-height: 90px;
-    padding: 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--card);
-  }
-  .bank.drag-over { border-color: var(--sci); background: var(--sci-tint-2); }
-  .bank-empty {
-    grid-column: 1 / -1;
-    margin: 0;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.88rem;
-    align-self: center;
-  }
+  .change-hint { display: block; margin-top: 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--sci); }
 
   /* ===== Actions ===== */
   .actions {
@@ -273,14 +224,14 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.25rem;
+    margin-top: 0.85rem;
   }
   .btn {
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     border-radius: 10px;
-    padding: 0.7rem 1.2rem;
+    padding: 0.6rem 1.1rem;
     cursor: pointer;
     border: 1px solid var(--line);
     background: var(--card);
@@ -300,7 +251,7 @@
   .status {
     flex: 1 1 220px;
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--ink-soft);
   }
@@ -309,8 +260,8 @@
 
   footer {
     max-width: 1000px;
-    margin: 3rem auto 0;
-    padding: 1.25rem 1.5rem 1rem;
+    margin: 1rem auto 0;
+    padding: 0.75rem 1.5rem 0.5rem;
     border-top: 1px solid #e2e8f0;
     text-align: center;
     font-size: 0.78rem;
@@ -318,10 +269,70 @@
   }
   footer a { color: #64748b; text-decoration: underline; }
 
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(16, 37, 40, 0.5);
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    width: 100%;
+    max-width: 960px;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border-top: 4px solid var(--c, var(--sci));
+  }
+  .modal-title {
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .modal-sub { margin: 0 0 0.85rem; font-size: 0.85rem; color: var(--muted); }
+
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .option {
+    text-align: left;
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+  }
+  .option:hover { border-color: var(--sci); background: var(--sci-tint-2); }
+  .option:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .option.is-current { border-color: var(--sci); background: var(--sci-tint); }
+  .option-tag {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sci-deep);
+  }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.9rem; }
+
   @media (max-width: 760px) {
-    .grid { grid-template-columns: 1fr; }
-    .term-art svg { height: 80px; }
-    .slot { min-height: 90px; }
+    .grid, .options { grid-template-columns: 1fr; }
+    .term-art svg { height: 56px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -354,14 +365,9 @@
       This activity is taller than the embedded view. For the best experience, use the <strong>Fullscreen</strong> button in the top-right corner.
     </div>
 
-    <div class="instructions">
-      <strong>How to play:</strong> drag a description onto a term. You can also select a description, then select a term. Select a placed description to send it back.
-    </div>
+    <p class="hint">Select the box under each term to choose its description.</p>
 
     <div class="grid" id="terms"></div>
-
-    <h2 class="section-label" id="bank-label">Descriptions</h2>
-    <div class="grid bank" id="bank" aria-labelledby="bank-label"></div>
 
     <div class="actions">
       <button type="button" class="btn btn-primary" id="check-btn" disabled>Check Answers</button>
@@ -374,6 +380,19 @@
       Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au">Hum-EdTT@curtin.edu.au</a>
     </footer>
 
+  </div>
+</div>
+
+<!-- Description picker modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 class="modal-title" id="modal-title"></h2>
+    <p class="modal-sub">Select the description that matches this term.</p>
+    <div class="options" id="options"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modal-clear" hidden>Clear this term</button>
+      <button type="button" class="btn" id="modal-cancel">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -418,7 +437,7 @@
         '<line x1="23" y1="27" x2="23" y2="53" stroke="#9b7bb5" stroke-width="2.5" stroke-linecap="round"/>' +
         '<line x1="83" y1="27" x2="83" y2="53" stroke="#9b7bb5" stroke-width="2.5" stroke-linecap="round"/>' +
         '<line x1="53" y1="27" x2="53" y2="53" stroke="#cc6b3a" stroke-width="4" stroke-linecap="round"/>' +
-        '<polygon points="53,6 56,13 63,13 57.5,17.5 59.5,25 53,20.5 46.5,25 48.5,17.5 43,13 50,13" fill="#cc6b3a" transform="translate(0,-2) scale(1)"/>' +
+        '<polygon points="53,6 56,13 63,13 57.5,17.5 59.5,25 53,20.5 46.5,25 48.5,17.5 43,13 50,13" fill="#cc6b3a" transform="translate(0,-2)"/>' +
         '</svg>',
       desc: [
         'Mutations are due to errors in the duplication of genetic material during the replication phase.',
@@ -430,22 +449,26 @@
   ];
 
   /* ---------- State ---------- */
-  var order = [];          // shuffled description keys
-  var placed = {};         // termKey -> descKey | null
-  var locked = {};         // termKey -> true once confirmed correct
-  var marks = {};          // termKey -> 'correct' | 'incorrect'
-  var selected = null;     // descKey currently selected
-  var dragKey = null;
+  var order = [];       // shuffled description keys (controls option order in the modal)
+  var placed = {};      // termKey -> descKey | null
+  var locked = {};      // termKey -> true once confirmed correct
+  var marks = {};       // termKey -> 'correct' | 'incorrect'
+  var modalTerm = null; // term currently being chosen for
   var statusMsg = '';
   var statusClass = '';
   var lastFocus = null;
 
   var termsEl = document.getElementById('terms');
-  var bankEl = document.getElementById('bank');
   var checkBtn = document.getElementById('check-btn');
   var retryBtn = document.getElementById('retry-btn');
   var resetBtn = document.getElementById('reset-btn');
   var statusEl = document.getElementById('status');
+  var backdrop = document.getElementById('modal-backdrop');
+  var modal = document.getElementById('modal');
+  var modalTitle = document.getElementById('modal-title');
+  var optionsEl = document.getElementById('options');
+  var modalCancel = document.getElementById('modal-cancel');
+  var modalClear = document.getElementById('modal-clear');
 
   function byKey(k) { return TERMS.filter(function (t) { return t.key === k; })[0]; }
 
@@ -458,26 +481,25 @@
     return a;
   }
 
+  function paras(key) {
+    return byKey(key).desc.map(function (p) { return '<span class="para">' + p + '</span>'; }).join('');
+  }
+
+  function termOf(descKey) {
+    for (var i = 0; i < TERMS.length; i++) if (placed[TERMS[i].key] === descKey) return TERMS[i].key;
+    return null;
+  }
+
   function reset() {
     order = shuffle(TERMS.map(function (t) { return t.key; }));
     placed = {}; locked = {}; marks = {};
     TERMS.forEach(function (t) { placed[t.key] = null; });
-    selected = null; statusMsg = ''; statusClass = '';
+    statusMsg = ''; statusClass = ''; lastFocus = null;
     render();
-  }
-
-  function placedKeys() {
-    return TERMS.map(function (t) { return placed[t.key]; }).filter(Boolean);
-  }
-
-  function descHtml(key, extraClass) {
-    var d = byKey(key).desc.map(function (p) { return '<p>' + p + '</p>'; }).join('');
-    return d;
   }
 
   /* ---------- Rendering ---------- */
   function render() {
-    // Terms
     termsEl.innerHTML = '';
     TERMS.forEach(function (t) {
       var card = document.createElement('div');
@@ -491,199 +513,152 @@
 
       var h = document.createElement('h2');
       h.className = 'term-name';
-      h.textContent = t.name;
       h.id = 'term-' + t.key;
+      h.textContent = t.name;
       card.appendChild(h);
 
-      var slot = document.createElement('div');
-      slot.className = 'slot';
-      slot.setAttribute('data-slot', t.key);
-      slot.setAttribute('role', 'group');
-      slot.setAttribute('aria-labelledby', 'term-' + t.key);
-
       var dk = placed[t.key];
-      if (dk) {
-        if (marks[t.key]) slot.classList.add(marks[t.key] === 'correct' ? 'is-correct' : 'is-incorrect');
-        var inner = document.createElement('button');
-        inner.type = 'button';
-        inner.className = 'desc';
-        inner.setAttribute('data-id', 'placed-' + dk);
-        inner.setAttribute('data-desc', dk);
-        inner.innerHTML = descHtml(dk);
-        if (marks[t.key]) {
-          var v = document.createElement('span');
-          v.className = 'verdict';
-          v.textContent = marks[t.key] === 'correct' ? '\u2713 Correct match' : '\u2717 Not quite \u2013 try another';
-          inner.appendChild(v);
-        }
-        if (locked[t.key]) {
-          inner.setAttribute('aria-disabled', 'true');
-        } else {
-          inner.draggable = true;
-          inner.setAttribute('aria-label', 'Placed on ' + t.name + '. Press to send back.');
-          inner.addEventListener('click', function () { onPlacedClick(t.key); });
-          inner.addEventListener('dragstart', function (e) { startDrag(e, dk, inner); });
-          inner.addEventListener('dragend', endDrag);
-        }
-        slot.appendChild(inner);
-      } else {
+      var slot = document.createElement(locked[t.key] ? 'div' : 'button');
+      slot.className = 'slot';
+      slot.setAttribute('data-id', 'slot-' + t.key);
+
+      if (!dk) {
         slot.classList.add('is-empty');
-        slot.setAttribute('tabindex', '0');
-        slot.setAttribute('role', 'button');
-        slot.setAttribute('aria-label', 'Empty. Place a description on ' + t.name);
-        slot.setAttribute('data-id', 'slot-' + t.key);
-        slot.textContent = selected ? 'Select to place here' : 'Drop description here';
-        if (selected) slot.classList.add('is-target');
-        slot.addEventListener('click', function () { onSlotClick(t.key); });
-        slot.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSlotClick(t.key); }
-        });
+        slot.innerHTML = '<span class="plus" aria-hidden="true">+</span><span>Choose description</span>';
+        slot.setAttribute('aria-label', 'Choose a description for ' + t.name);
+      } else {
+        slot.innerHTML = paras(dk);
+        if (marks[t.key]) {
+          slot.classList.add(marks[t.key] === 'correct' ? 'is-correct' : 'is-incorrect');
+          slot.innerHTML += '<span class="verdict">' +
+            (marks[t.key] === 'correct' ? '\u2713 Correct match' : '\u2717 Not quite \u2013 select to try another') + '</span>';
+        } else {
+          slot.innerHTML += '<span class="change-hint">Select to change</span>';
+        }
+        if (!locked[t.key]) slot.setAttribute('aria-label', 'Description chosen for ' + t.name + '. Select to change.');
       }
 
-      slot.addEventListener('dragover', function (e) {
-        if (dragKey && !locked[t.key]) { e.preventDefault(); slot.classList.add('drag-over'); }
-      });
-      slot.addEventListener('dragleave', function () { slot.classList.remove('drag-over'); });
-      slot.addEventListener('drop', function (e) {
-        e.preventDefault();
-        slot.classList.remove('drag-over');
-        if (dragKey) place(t.key, dragKey);
-      });
+      if (locked[t.key]) {
+        slot.setAttribute('role', 'group');
+        slot.setAttribute('aria-labelledby', 'term-' + t.key);
+      } else {
+        slot.type = 'button';
+        slot.addEventListener('click', function () { openModal(t.key); });
+      }
 
       card.appendChild(slot);
       termsEl.appendChild(card);
     });
 
-    // Bank
-    bankEl.innerHTML = '';
-    var inUse = placedKeys();
-    var remaining = order.filter(function (k) { return inUse.indexOf(k) === -1; });
-    if (!remaining.length) {
-      var empty = document.createElement('p');
-      empty.className = 'bank-empty';
-      empty.textContent = 'All descriptions are placed.';
-      bankEl.appendChild(empty);
-    }
-    remaining.forEach(function (k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'desc' + (selected === k ? ' is-selected' : '');
-      b.draggable = true;
-      b.setAttribute('data-id', 'bank-' + k);
-      b.setAttribute('aria-pressed', selected === k ? 'true' : 'false');
-      b.innerHTML = descHtml(k);
-      b.addEventListener('click', function () {
-        lastFocus = 'bank-' + k;
-        selected = (selected === k) ? null : k;
-        render();
-      });
-      b.addEventListener('dragstart', function (e) { startDrag(e, k, b); });
-      b.addEventListener('dragend', endDrag);
-      bankEl.appendChild(b);
-    });
-
-    // Buttons + status
-    var allPlaced = placedKeys().length === TERMS.length;
+    var allPlaced = TERMS.every(function (t) { return placed[t.key]; });
     var anyUnchecked = TERMS.some(function (t) { return placed[t.key] && !marks[t.key]; });
     checkBtn.disabled = !(allPlaced && anyUnchecked);
-    var anyIncorrect = TERMS.some(function (t) { return marks[t.key] === 'incorrect'; });
-    retryBtn.hidden = !anyIncorrect;
+    retryBtn.hidden = !TERMS.some(function (t) { return marks[t.key] === 'incorrect'; });
     statusEl.textContent = statusMsg;
     statusEl.className = 'status ' + statusClass;
 
     if (lastFocus) {
       var el = document.querySelector('[data-id="' + lastFocus + '"]');
-      if (el) el.focus();
+      if (el && el.focus) el.focus();
     }
     if (window.checkOverflow) window.checkOverflow();
   }
 
-  /* ---------- Actions ---------- */
-  function clearMarksForEdit() {
+  /* ---------- Modal ---------- */
+  function openModal(termKey) {
+    modalTerm = termKey;
+    var t = byKey(termKey);
+    modalTitle.textContent = t.name;
+    modal.style.setProperty('--c', termKey === 'seg' ? '#2a8a93' : termKey === 'rec' ? '#cc6b3a' : '#6d4a8a');
+    optionsEl.innerHTML = '';
+
+    var first = null;
+    order.forEach(function (dk) {
+      var owner = termOf(dk);
+      if (owner && locked[owner]) return; // already confirmed correct elsewhere
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option' + (owner === termKey ? ' is-current' : '');
+      b.setAttribute('data-desc', dk);
+      var tag = '';
+      if (owner === termKey) tag = '<span class="option-tag">Currently chosen</span>';
+      else if (owner) tag = '<span class="option-tag">Currently on ' + byKey(owner).name + ' (select to move)</span>';
+      b.innerHTML = tag + paras(dk);
+      b.addEventListener('click', function () { choose(dk); });
+      optionsEl.appendChild(b);
+      if (!first || owner === termKey) first = first && owner !== termKey ? first : b;
+    });
+
+    modalClear.hidden = !placed[termKey];
+    backdrop.classList.add('open');
+    if (first) first.focus();
+  }
+
+  function closeModal(returnFocus) {
+    backdrop.classList.remove('open');
+    var wasTerm = modalTerm;
+    modalTerm = null;
+    if (returnFocus && wasTerm) {
+      var el = document.querySelector('[data-id="slot-' + wasTerm + '"]');
+      if (el && el.focus) el.focus();
+    }
+  }
+
+  function clearIncorrectMarks() {
     TERMS.forEach(function (t) { if (marks[t.key] === 'incorrect') delete marks[t.key]; });
     statusMsg = ''; statusClass = '';
   }
 
-  function place(termKey, descKey) {
-    if (locked[termKey]) return;
-    // remove descKey from wherever it currently is
-    TERMS.forEach(function (t) { if (placed[t.key] === descKey && !locked[t.key]) placed[t.key] = null; });
-    clearMarksForEdit();
-    placed[termKey] = descKey; // anything previously there returns to the bank automatically
+  function choose(descKey) {
+    var termKey = modalTerm;
+    var owner = termOf(descKey);
+    if (owner && owner !== termKey) { placed[owner] = null; delete marks[owner]; }
+    placed[termKey] = descKey;
     delete marks[termKey];
-    selected = null;
-    lastFocus = 'placed-' + descKey;
+    clearIncorrectMarks();
+    lastFocus = 'slot-' + termKey;
+    closeModal(false);
     render();
   }
 
-  function onSlotClick(termKey) {
-    if (!selected) {
-      statusMsg = 'Select a description first, then select a term.';
-      statusClass = '';
-      lastFocus = 'slot-' + termKey;
-      render();
-      return;
-    }
-    place(termKey, selected);
-  }
-
-  function onPlacedClick(termKey) {
-    if (locked[termKey]) return;
-    var k = placed[termKey];
-    if (selected && selected !== k) {
-      place(termKey, selected);
-      return;
-    }
+  modalCancel.addEventListener('click', function () { closeModal(true); });
+  modalClear.addEventListener('click', function () {
+    var termKey = modalTerm;
     placed[termKey] = null;
     delete marks[termKey];
-    clearMarksForEdit();
-    selected = null;
-    lastFocus = 'bank-' + k;
-    render();
-  }
-
-  function startDrag(e, key, el) {
-    dragKey = key;
-    selected = null;
-    e.dataTransfer.effectAllowed = 'move';
-    try { e.dataTransfer.setData('text/plain', key); } catch (err) {}
-    setTimeout(function () { el.classList.add('is-dragging'); }, 0);
-  }
-  function endDrag() {
-    dragKey = null;
-    var d = document.querySelectorAll('.is-dragging, .drag-over');
-    for (var i = 0; i < d.length; i++) d[i].classList.remove('is-dragging', 'drag-over');
-  }
-
-  bankEl.addEventListener('dragover', function (e) {
-    if (dragKey) { e.preventDefault(); bankEl.classList.add('drag-over'); }
-  });
-  bankEl.addEventListener('dragleave', function () { bankEl.classList.remove('drag-over'); });
-  bankEl.addEventListener('drop', function (e) {
-    e.preventDefault();
-    bankEl.classList.remove('drag-over');
-    if (!dragKey) return;
-    TERMS.forEach(function (t) { if (placed[t.key] === dragKey && !locked[t.key]) { placed[t.key] = null; delete marks[t.key]; } });
-    clearMarksForEdit();
-    lastFocus = 'bank-' + dragKey;
-    dragKey = null;
+    clearIncorrectMarks();
+    lastFocus = 'slot-' + termKey;
+    closeModal(false);
     render();
   });
+  backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(true); });
 
+  document.addEventListener('keydown', function (e) {
+    if (!backdrop.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(true); return; }
+    if (e.key === 'Tab') {
+      var f = modal.querySelectorAll('button:not([hidden])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Check / retry / reset ---------- */
   checkBtn.addEventListener('click', function () {
-    var correct = 0;
     TERMS.forEach(function (t) {
       if (!placed[t.key]) return;
-      if (placed[t.key] === t.key) { marks[t.key] = 'correct'; locked[t.key] = true; correct++; }
+      if (placed[t.key] === t.key) { marks[t.key] = 'correct'; locked[t.key] = true; }
       else { marks[t.key] = 'incorrect'; }
     });
     var total = TERMS.length;
-    var nowCorrect = TERMS.filter(function (t) { return marks[t.key] === 'correct'; }).length;
-    if (nowCorrect === total) {
+    var n = TERMS.filter(function (t) { return marks[t.key] === 'correct'; }).length;
+    if (n === total) {
       statusMsg = 'Well done! All ' + total + ' matches are correct.';
       statusClass = 'ok';
     } else {
-      statusMsg = nowCorrect + ' of ' + total + ' correct. Use \u201CTry Incorrect Again\u201D to fix the others.';
+      statusMsg = n + ' of ' + total + ' correct. Use \u201CTry Incorrect Again\u201D to fix the others.';
       statusClass = 'warn';
     }
     lastFocus = null;
@@ -694,21 +669,16 @@
     TERMS.forEach(function (t) {
       if (marks[t.key] === 'incorrect') { placed[t.key] = null; delete marks[t.key]; }
     });
-    statusMsg = 'Incorrect matches have been returned to the descriptions list.';
+    statusMsg = 'Incorrect matches have been cleared. Choose new descriptions.';
     statusClass = '';
     lastFocus = null;
     render();
   });
 
   resetBtn.addEventListener('click', function () {
-    var hasContent = placedKeys().length > 0;
+    var hasContent = TERMS.some(function (t) { return placed[t.key]; });
     if (hasContent && !window.confirm('Reset your matches and start again?')) return;
-    lastFocus = null;
     reset();
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && selected) { selected = null; lastFocus = null; render(); }
   });
 
   /* ---------- Fullscreen pattern ---------- */
