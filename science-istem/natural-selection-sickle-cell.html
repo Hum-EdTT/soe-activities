@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Natural Selection: Sickle Cell Anaemia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sci: #3E586F;
+    --sci-dark: #354b5e;
+    --sci-deep: #283948;
+    --sci-tint: #e6ecf1;
+    --sci-tint-2: #f2f5f7;
+    --accent: #c5cdd4;
+    --ink: #102528;
+    --ink-soft: #2c4045;
+    --muted: #5a6e71;
+    --line: #d8e3e4;
+    --line-soft: #e8eeef;
+    --bg: #f5f8f8;
+    --card: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(40, 57, 72, 0.04), 0 2px 6px rgba(40, 57, 72, 0.05);
+    --shadow-md: 0 4px 12px rgba(40, 57, 72, 0.08), 0 12px 32px rgba(40, 57, 72, 0.07);
+    --primary-grad: linear-gradient(135deg, #3E586F 0%, #354b5e 100%);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden; /* the OUTER page never scrolls */
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .activity-scroll {
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 1rem;
+  }
+
+  /* ===== Header ===== */
+  .header { text-align: center; margin-bottom: 1.75rem; }
+  .header-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: fit-content;
+    margin: 0 auto 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--sci-tint);
+    color: var(--sci-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .header-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sci);
+    flex-shrink: 0;
+  }
+  .header h1 {
+    margin: 0 0 0.6rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .header p {
+    margin: 0 auto;
+    max-width: 100%;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Fullscreen ===== */
+  .fullscreen-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+  .fullscreen-btn:hover { background: var(--line-soft); }
+  .fullscreen-btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .fullscreen-notice {
+    display: none;
+    background: var(--sci-tint);
+    border-left: 3px solid var(--sci);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.25rem;
+  }
+
+  /* ===== Student details ===== */
+  .details {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 0.35rem;
+  }
+  .field input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+  }
+
+  /* ===== Progress ===== */
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--line-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--primary-grad);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .progress-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ===== Flowchart ===== */
+  .flow { display: flex; flex-direction: column; align-items: stretch; }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--sci);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.1rem 1.25rem 1.25rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .step:focus-within {
+    border-color: var(--sci);
+    box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.15), var(--shadow-sm);
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--sci-deep);
+    flex: 1;
+  }
+  .step-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .step-check svg { width: 12px; height: 12px; stroke: #fff; opacity: 0; }
+  .step.done .step-check { background: var(--sci); border-color: var(--sci); }
+  .step.done .step-check svg { opacity: 1; }
+
+  .step textarea {
+    display: block;
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--sci-tint-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+  }
+  .step textarea:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--sci);
+    box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.15);
+  }
+
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 0.2rem 0;
+  }
+  .connector svg { width: 28px; height: 36px; display: block; }
+
+  /* ===== Actions ===== */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .btn-primary {
+    background: var(--primary-grad);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(62, 88, 111, 0.25);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #354b5e 0%, #283948 100%); }
+  .btn-secondary {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .btn-secondary:hover { background: var(--line-soft); }
+
+  .save-note {
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .details { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+  </svg>
+  Fullscreen
+</button>
+
+<div class="activity-scroll">
+  <div class="wrap">
+
+    <header class="header">
+      <span class="header-eyebrow">Flowchart Activity</span>
+      <h1>Natural Selection: Sickle Cell Anaemia</h1>
+      <p>Use evidence from the video and article to outline the four steps of natural selection related to Sickle Cell Anaemia in Africa:</p>
+    </header>
+
+    <div class="fullscreen-notice" id="fullscreen-notice">
+      This activity is taller than the embedded view. For the best experience, use the <strong>Fullscreen</strong> button in the top-right corner.
+    </div>
+
+    <div class="details">
+      <div class="field">
+        <label for="student-name">Name</label>
+        <input type="text" id="student-name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="student-date">Date</label>
+        <input type="date" id="student-date">
+      </div>
+    </div>
+
+    <div class="progress" aria-live="polite">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="progress-label" id="progress-label">0 of 4 sections completed</span>
+    </div>
+
+    <main class="flow" id="flow"></main>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="pdf-btn">Save as PDF</button>
+      <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+    </div>
+    <p class="save-note">Your responses are not saved automatically. Use the button above to download a PDF record of your completed flowchart.</p>
+
+    <footer style="max-width: 880px; margin: 3rem auto 0; padding: 1.25rem 1.5rem 1rem; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.78rem; color: #94a3b8; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+      Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au" style="color: #64748b; text-decoration: underline;">Hum-EdTT@curtin.edu.au</a>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var STEPS = [
+    { title: 'Variation' },
+    { title: 'Overproduction & Competition (\u201Cstruggle for existence\u201D)' },
+    { title: 'Adaptation ("survival of the fittest")' },
+    { title: 'Selection (change in allele frequency)' }
+  ];
+
+  var flow = document.getElementById('flow');
+  var fill = document.getElementById('progress-fill');
+  var label = document.getElementById('progress-label');
+  var nameInput = document.getElementById('student-name');
+  var dateInput = document.getElementById('student-date');
+
+  var ARROW = '<svg viewBox="0 0 28 36" fill="none" stroke="#3E586F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="14" y1="2" x2="14" y2="30"></line><polyline points="6,22 14,31 22,22"></polyline></svg>';
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12 10 18 20 6"></polyline></svg>';
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Build the flowchart
+  STEPS.forEach(function (step, i) {
+    var section = document.createElement('section');
+    section.className = 'step';
+    section.id = 'step-' + (i + 1);
+    section.innerHTML =
+      '<div class="step-head">' +
+        '<span class="step-num" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<h2 class="step-title" id="step-title-' + (i + 1) + '">' + escapeHtml(step.title) + '</h2>' +
+        '<span class="step-check" aria-hidden="true">' + TICK + '</span>' +
+      '</div>' +
+      '<textarea id="response-' + (i + 1) + '" aria-labelledby="step-title-' + (i + 1) + '" placeholder="Type your response here..."></textarea>';
+    flow.appendChild(section);
+
+    if (i < STEPS.length - 1) {
+      var conn = document.createElement('div');
+      conn.className = 'connector';
+      conn.setAttribute('aria-hidden', 'true');
+      conn.innerHTML = ARROW;
+      flow.appendChild(conn);
+    }
+  });
+
+  function getTextareas() {
+    return STEPS.map(function (_, i) { return document.getElementById('response-' + (i + 1)); });
+  }
+
+  function updateProgress() {
+    var done = 0;
+    getTextareas().forEach(function (ta, i) {
+      var filled = ta.value.trim().length > 0;
+      document.getElementById('step-' + (i + 1)).classList.toggle('done', filled);
+      if (filled) done++;
+    });
+    fill.style.width = (done / STEPS.length * 100) + '%';
+    label.textContent = done + ' of ' + STEPS.length + ' sections completed';
+  }
+
+  getTextareas().forEach(function (ta) { ta.addEventListener('input', updateProgress); });
+
+  // Reset
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    var hasContent = nameInput.value.trim() || dateInput.value ||
+      getTextareas().some(function (ta) { return ta.value.trim(); });
+    if (hasContent && !confirm('Reset your responses for this activity?')) return;
+    nameInput.value = '';
+    dateInput.value = '';
+    getTextareas().forEach(function (ta) { ta.value = ''; });
+    updateProgress();
+    if (window.checkOverflow) window.checkOverflow();
+  });
+
+  // PDF export
+  document.getElementById('pdf-btn').addEventListener('click', function () {
+    var name = nameInput.value.trim();
+    var dateVal = dateInput.value;
+    var dateText = '';
+    if (dateVal) {
+      var d = new Date(dateVal + 'T00:00:00');
+      dateText = d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    var tas = getTextareas();
+
+    var boxes = STEPS.map(function (step, i) {
+      var val = tas[i].value.trim();
+      var body = val
+        ? '<div class="resp">' + escapeHtml(val) + '</div>'
+        : '<div class="resp empty">No response entered.</div>';
+      var arrow = i < STEPS.length - 1
+        ? '<div class="arrow"><svg width="28" height="34" viewBox="0 0 28 36" fill="none" stroke="#3E586F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="14" y1="2" x2="14" y2="30"></line><polyline points="6,22 14,31 22,22"></polyline></svg></div>'
+        : '';
+      return '<div class="box"><div class="box-head"><span class="num">' + (i + 1) + '</span><span class="ttl">' +
+        escapeHtml(step.title) + '</span></div>' + body + '</div>' + arrow;
+    }).join('');
+
+    var printHtml = '<!DOCTYPE html>' +
+      '<html lang="en-AU"><head><meta charset="UTF-8">' +
+      '<title>Natural Selection: Sickle Cell Anaemia</title>' +
+      '<style>' +
+        '@page { size: A4; margin: 0; }' +
+        '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        'body { margin: 0; padding: 16mm; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #102528; font-size: 11pt; line-height: 1.5; }' +
+        'h1 { margin: 0 0 4px; font-size: 20pt; color: #283948; letter-spacing: -0.02em; }' +
+        '.sub { margin: 0 0 12px; font-size: 10pt; color: #2c4045; }' +
+        '.meta { display: flex; gap: 24px; margin: 0 0 16px; padding: 8px 0; border-top: 1px solid #d8e3e4; border-bottom: 1px solid #d8e3e4; font-size: 10pt; }' +
+        '.meta b { color: #283948; }' +
+        '.box { border: 1px solid #d8e3e4; border-top: 4px solid #3E586F; border-radius: 8px; padding: 10px 14px 12px; page-break-inside: avoid; break-inside: avoid; }' +
+        '.box-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }' +
+        '.num { width: 24px; height: 24px; border-radius: 50%; background: #3E586F; color: #fff; font-weight: 700; font-size: 10pt; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }' +
+        '.ttl { font-weight: 700; font-size: 12pt; color: #283948; }' +
+        '.resp { background: #f2f5f7; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; word-wrap: break-word; font-size: 10.5pt; }' +
+        '.resp.empty { color: #5a6e71; font-style: italic; }' +
+        '.arrow { text-align: center; line-height: 0; padding: 3px 0; page-break-inside: avoid; break-inside: avoid; }' +
+        '.foot { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 8.5pt; color: #94a3b8; }' +
+      '</style></head><body>' +
+      '<h1>Natural Selection: Sickle Cell Anaemia</h1>' +
+      '<p class="sub">Use evidence from the video and article to outline the four steps of natural selection related to Sickle Cell Anaemia in Africa:</p>' +
+      '<div class="meta"><span><b>Name:</b> ' + (name ? escapeHtml(name) : '&mdash;') + '</span><span><b>Date:</b> ' + (dateText ? escapeHtml(dateText) : '&mdash;') + '</span></div>' +
+      boxes +
+      '<div class="foot">Created by the School of Education\'s EdTech Team. Hum-EdTT@curtin.edu.au</div>' +
+      '<script>' +
+        'window.addEventListener("load", function() {' +
+          'setTimeout(function() { window.print(); }, 150);' +
+        '});' +
+      '<\/script>' +
+      '</body></html>';
+
+    var printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Please allow pop-ups to generate the PDF record.');
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(printHtml);
+    printWindow.document.close();
+  });
+
+  updateProgress();
+})();
+
+// Fullscreen expand (only shown when content exceeds the standard embed footprint)
+(function () {
+  var HEIGHT_THRESHOLD = 637;
+  var WIDTH_THRESHOLD = 1088;
+  var btn = document.getElementById('fullscreen-btn');
+  var notice = document.getElementById('fullscreen-notice');
+  var content = document.querySelector('.activity-scroll > .wrap');
+
+  function checkOverflow() {
+    notice.style.display = 'none';
+    var isTooTall = content.offsetHeight > HEIGHT_THRESHOLD;
+    var isTooWide = content.scrollWidth > WIDTH_THRESHOLD;
+    var exceeds = isTooTall || isTooWide;
+    btn.style.display = exceeds ? 'flex' : 'none';
+    notice.style.display = exceeds ? 'block' : 'none';
+  }
+
+  window.checkOverflow = checkOverflow;
+
+  btn.addEventListener('click', function () {
+    window.open(window.location.href, '_blank');
+  });
+
+  window.addEventListener('load', checkOverflow);
+  window.addEventListener('resize', checkOverflow);
+})();
+</script>
+</body>
+</html>
