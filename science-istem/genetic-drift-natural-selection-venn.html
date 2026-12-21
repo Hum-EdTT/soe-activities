@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is genetic drift the same as natural selection?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Science & iSTEM palette */
+    --sci: #3E586F;
+    --sci-dark: #354b5e;
+    --sci-deep: #283948;
+    --sci-tint: #e6ecf1;
+    --sci-tint-2: #f2f5f7;
+    --accent: #c5cdd4;
+    /* Second-circle accent (terracotta, per multi-part accent set) */
+    --terra: #cc6b3a;
+    --terra-deep: #a85528;
+    --terra-tint: #fbf0e9;
+    /* Neutrals */
+    --ink: #102528;
+    --ink-soft: #2c4045;
+    --muted: #5a6e71;
+    --line: #d8e3e4;
+    --line-soft: #e8eeef;
+    --bg: #f5f8f8;
+    --card: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(40, 57, 72, 0.04), 0 2px 6px rgba(40, 57, 72, 0.05);
+    --shadow-md: 0 4px 12px rgba(40, 57, 72, 0.08), 0 12px 32px rgba(40, 57, 72, 0.07);
+    --primary-grad: linear-gradient(135deg, #3E586F 0%, #354b5e 100%);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden; /* the OUTER page never scrolls */
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .activity-scroll {
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 0.75rem;
+  }
+
+  /* ===== Header ===== */
+  .header { text-align: center; margin-bottom: 0.75rem; }
+  .header h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .header p {
+    margin: 0 auto;
+    max-width: 100%;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .header-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: fit-content;
+    margin: 0 auto 0.5rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--sci-tint);
+    color: var(--sci-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .header-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sci);
+    flex-shrink: 0;
+  }
+
+  /* ===== Fullscreen expand (revealed by JS only when content exceeds 1088 x 637) ===== */
+  .fullscreen-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+  .fullscreen-btn:hover { background: var(--line-soft); }
+  .fullscreen-btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .fullscreen-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ===== Venn diagram ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .venn-card { padding: 0.5rem 0.75rem; }
+
+  .venn {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 900 / 340;
+  }
+  .venn svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .zone {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .zone.left  { left: 2.7%;  width: 31.8%; top: 6.5%; bottom: 5.5%; }
+  .zone.mid   { left: 39.1%; width: 21.8%; top: 6.5%; bottom: 5.5%; }
+  .zone.right { left: 65.5%; width: 31.8%; top: 6.5%; bottom: 5.5%; }
+
+  .zone-label {
+    margin: 0;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .zone.left .zone-label  { color: #1d4f86; }
+  .zone.mid .zone-label   { color: #523770; }
+  .zone.right .zone-label { color: #a3342d; }
+
+  textarea {
+    font-family: inherit;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.4rem 0.55rem;
+    resize: none;
+    width: 100%;
+  }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus {
+    outline: none;
+    border-color: var(--sci);
+    box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.18);
+  }
+  .zone textarea { flex: 1; min-height: 0; }
+  .zone.left textarea:focus {
+    border-color: #2f6fb5;
+    box-shadow: 0 0 0 3px rgba(47, 111, 181, 0.2);
+  }
+  .zone.mid textarea:focus {
+    border-color: #6d4a8a;
+    box-shadow: 0 0 0 3px rgba(109, 74, 138, 0.2);
+  }
+  .zone.right textarea:focus {
+    border-color: #c8473f;
+    box-shadow: 0 0 0 3px rgba(200, 71, 63, 0.2);
+  }
+
+  /* ===== Conclusion ===== */
+  .conclusion {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.9rem 0.8rem;
+    background: var(--sci-tint-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .conclusion label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--sci-deep);
+  }
+  .conclusion textarea {
+    min-height: 4.5rem;
+    resize: vertical;
+    background: var(--card);
+    font-size: 0.88rem;
+  }
+
+  /* ===== Actions ===== */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+  .name-field {
+    flex: 1 1 180px;
+    max-width: 280px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+  }
+  .name-field:focus {
+    outline: none;
+    border-color: var(--sci);
+    box-shadow: 0 0 0 3px rgba(62, 88, 111, 0.18);
+  }
+  .spacer { flex: 1 1 0; }
+  .btn {
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.65rem 1.1rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--sci); outline-offset: 2px; }
+  .btn-primary {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(62, 88, 111, 0.22);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #354b5e 0%, #283948 100%); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover { background: var(--line-soft); }
+
+  .hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* ===== Narrow screens: stack the three zones ===== */
+  @media (max-width: 760px) {
+    .venn { aspect-ratio: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+    .venn svg { display: none; }
+    .zone, .zone.left, .zone.mid, .zone.right {
+      position: static;
+      width: 100%;
+      padding: 0.6rem 0.7rem 0.7rem;
+      border-radius: 10px;
+      border: 2px solid #2f6fb5;
+      background: #cfe2f5;
+    }
+    .zone.mid   { border-color: #6d4a8a; background: #cdb6e6; }
+    .zone.right { border-color: #c8473f; background: #f8d2cf; }
+    .zone-label { text-align: left; }
+    .zone textarea { flex: none; min-height: 5.5rem; resize: vertical; }
+    .spacer { display: none; }
+    .name-field { max-width: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button type="button" class="fullscreen-btn" id="fullscreen-btn" title="Open in fullscreen" aria-label="Open this activity in fullscreen in a new tab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+  </svg>
+  Fullscreen
+</button>
+
+<div class="activity-scroll">
+  <div class="wrap">
+
+    <header class="header">
+      <span class="header-eyebrow">Venn Diagram Activity</span>
+      <h1>Is genetic drift the same as natural selection?</h1>
+      <p>Complete the Venn Diagram below by noting the differences and similarities between Genetic Drift and Natural Selection.</p>
+    </header>
+
+    <main>
+      <div class="card venn-card">
+        <div class="venn" role="group" aria-label="Venn diagram comparing Genetic Drift and Natural Selection">
+          <svg viewBox="0 0 900 340" aria-hidden="true">
+            <rect x="1" y="1" width="568" height="338" rx="28" fill="#cfe2f5"/>
+            <rect x="331" y="1" width="568" height="338" rx="28" fill="#f8d2cf"/>
+            <rect x="331" y="1" width="238" height="338" rx="28" fill="#cdb6e6"/>
+            <rect x="1" y="1" width="568" height="338" rx="28" fill="none" stroke="#2f6fb5" stroke-width="2.5"/>
+            <rect x="331" y="1" width="568" height="338" rx="28" fill="none" stroke="#c8473f" stroke-width="2.5"/>
+            <rect x="331" y="1" width="238" height="338" rx="28" fill="none" stroke="#6d4a8a" stroke-width="2.5"/>
+          </svg>
+
+          <div class="zone left">
+            <p class="zone-label" id="lbl-left">Genetic Drift</p>
+            <textarea id="venn-left" aria-labelledby="lbl-left" placeholder="Differences: what is true of genetic drift only?"></textarea>
+          </div>
+
+          <div class="zone mid">
+            <p class="zone-label" id="lbl-mid">Similarities</p>
+            <textarea id="venn-mid" aria-labelledby="lbl-mid" placeholder="What do they have in common?"></textarea>
+          </div>
+
+          <div class="zone right">
+            <p class="zone-label" id="lbl-right">Natural Selection</p>
+            <textarea id="venn-right" aria-labelledby="lbl-right" placeholder="Differences: what is true of natural selection only?"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="conclusion">
+        <label for="conclusion-text">Based on what you have noted in your Venn diagram, write a concluding paragraph.</label>
+        <textarea id="conclusion-text" placeholder="Write your concluding paragraph here…"></textarea>
+      </div>
+
+      <div class="actions">
+        <input type="text" class="name-field" id="student-name" placeholder="Your name (optional)" aria-label="Your name (optional)" autocomplete="off">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+        <button type="button" class="btn btn-primary" id="pdf-btn">Download PDF</button>
+      </div>
+      <p class="hint">Your responses are not saved automatically. Use the button above to download a PDF record of your completed Venn diagram and concluding paragraph.</p>
+    </main>
+
+    <footer style="max-width: 1000px; margin: 1.25rem auto 0; padding: 1rem 1.5rem 0.75rem; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.78rem; color: #94a3b8; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+      Created by the School of Education's EdTech Team. For enquiries, contact <a href="mailto:Hum-EdTT@curtin.edu.au" style="color: #64748b; text-decoration: underline;">Hum-EdTT@curtin.edu.au</a>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var left = document.getElementById('venn-left');
+  var mid = document.getElementById('venn-mid');
+  var right = document.getElementById('venn-right');
+  var concl = document.getElementById('conclusion-text');
+  var nameEl = document.getElementById('student-name');
+  var fields = [left, mid, right, concl, nameEl];
+
+  /* ---------- Reset ---------- */
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    var hasContent = fields.some(function (f) { return f.value.trim() !== ''; });
+    if (hasContent && !window.confirm('Reset your Venn diagram and concluding paragraph?')) return;
+    fields.forEach(function (f) { f.value = ''; });
+  });
+
+  /* ---------- PDF export (single landscape A4 page) ---------- */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  document.getElementById('pdf-btn').addEventListener('click', function () {
+    var student = nameEl.value.trim();
+    var today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+    var meta = (student ? esc(student) + ' &nbsp;|&nbsp; ' : '') + today;
+
+    var printHtml = '<!DOCTYPE html><html lang="en-AU"><head><meta charset="UTF-8">' +
+      '<title>Genetic Drift vs Natural Selection - Venn Diagram</title>' +
+      '<style>' +
+      '@page { size: A4 landscape; margin: 0; }' +
+      '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+      'html, body { margin: 0; padding: 0; width: 297mm; height: 210mm; overflow: hidden; }' +
+      'body { padding: 12mm; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #102528; }' +
+      '.top { display: flex; justify-content: space-between; align-items: baseline; gap: 10mm; border-bottom: 1px solid #d8e3e4; padding-bottom: 2.5mm; margin-bottom: 3mm; }' +
+      'h1 { margin: 0; font-size: 16pt; letter-spacing: -0.02em; color: #283948; }' +
+      '.meta { font-size: 9pt; color: #5a6e71; white-space: nowrap; }' +
+      '.main { display: flex; flex-direction: column; gap: 3mm; flex: 1; min-height: 0; }' +
+      '.venn { position: relative; width: 245mm; aspect-ratio: 900 / 340; flex: none; align-self: center; }' +
+      '.venn svg { position: absolute; inset: 0; width: 100%; height: 100%; }' +
+      '.zone { position: absolute; display: flex; flex-direction: column; gap: 1mm; }' +
+      '.zone.left { left: 2.7%; width: 31.8%; top: 6.5%; bottom: 5.5%; }' +
+      '.zone.mid { left: 39.1%; width: 21.8%; top: 6.5%; bottom: 5.5%; }' +
+      '.zone.right { left: 65.5%; width: 31.8%; top: 6.5%; bottom: 5.5%; }' +
+      '.zl { margin: 0; text-align: center; font-size: 9.5pt; font-weight: 700; }' +
+      '.zone.left .zl { color: #1d4f86; } .zone.mid .zl { color: #523770; } .zone.right .zl { color: #a3342d; }' +
+      '.txt { flex: 1; min-height: 0; overflow: hidden; font-size: 9pt; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }' +
+      '.side { flex: 1; min-width: 0; display: flex; flex-direction: column; }' +
+      '.cl { margin: 0 0 2mm; font-size: 10pt; font-weight: 700; color: #283948; flex: none; }' +
+      '.conc { flex: 1; min-height: 0; overflow: hidden; border: 1px solid #d8e3e4; background: #f2f5f7; border-radius: 3mm; padding: 3mm 4mm; font-size: 10pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }' +
+      '.foot { flex: none; margin-top: 2.5mm; text-align: center; font-size: 7pt; color: #94a3b8; }' +
+      '</style></head><body>' +
+      '<div class="top"><h1>Is genetic drift the same as natural selection?</h1><div class="meta">' + meta + '</div></div>' +
+      '<div class="main"><div class="venn">' +
+        '<svg viewBox="0 0 900 340">' +
+          '<rect x="1" y="1" width="568" height="338" rx="28" fill="#cfe2f5"/>' +
+          '<rect x="331" y="1" width="568" height="338" rx="28" fill="#f8d2cf"/>' +
+          '<rect x="331" y="1" width="238" height="338" rx="28" fill="#cdb6e6"/>' +
+          '<rect x="1" y="1" width="568" height="338" rx="28" fill="none" stroke="#2f6fb5" stroke-width="2.5"/>' +
+          '<rect x="331" y="1" width="568" height="338" rx="28" fill="none" stroke="#c8473f" stroke-width="2.5"/>' +
+          '<rect x="331" y="1" width="238" height="338" rx="28" fill="none" stroke="#6d4a8a" stroke-width="2.5"/>' +
+        '</svg>' +
+        '<div class="zone left"><p class="zl">Genetic Drift</p><div class="txt fit">' + esc(left.value) + '</div></div>' +
+        '<div class="zone mid"><p class="zl">Similarities</p><div class="txt fit">' + esc(mid.value) + '</div></div>' +
+        '<div class="zone right"><p class="zl">Natural Selection</p><div class="txt fit">' + esc(right.value) + '</div></div>' +
+      '</div>' +
+      '<div class="side"><p class="cl">Based on what you have noted in your Venn diagram, write a concluding paragraph.</p>' +
+      '<div class="conc fit">' + esc(concl.value) + '</div></div></div>' +
+      '<div class="foot">Created by the School of Education\'s EdTech Team. Hum-EdTT@curtin.edu.au</div>' +
+      '<script>' +
+        'window.addEventListener("load", function () {' +
+          'var els = document.querySelectorAll(".fit");' +
+          'for (var i = 0; i < els.length; i++) {' +
+            'var el = els[i]; var s = parseFloat(getComputedStyle(el).fontSize);' +
+            'while (el.scrollHeight > el.clientHeight + 1 && s > 5) { s -= 0.5; el.style.fontSize = s + "px"; }' +
+          '}' +
+          'setTimeout(function () { window.print(); }, 150);' +
+        '});' +
+      '<\/script>' +
+      '</body></html>';
+
+    var printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Please allow pop-ups to generate the PDF record.');
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(printHtml);
+    printWindow.document.close();
+  });
+
+  /* ---------- Fullscreen expand (only when content exceeds 1088 x 637) ---------- */
+  var HEIGHT_THRESHOLD = 637;
+  var WIDTH_THRESHOLD = 1088;
+  var btn = document.getElementById('fullscreen-btn');
+  var content = document.querySelector('.activity-scroll > .wrap');
+
+  function checkOverflow() {
+    var tooTall = content.offsetHeight > HEIGHT_THRESHOLD;
+    var tooWide = content.scrollWidth > WIDTH_THRESHOLD;
+    var exceeds = tooTall || tooWide;
+    btn.style.display = exceeds ? 'flex' : 'none';
+  }
+  window.checkOverflow = checkOverflow;
+
+  btn.addEventListener('click', function () {
+    window.open(window.location.href, '_blank');
+  });
+  window.addEventListener('load', checkOverflow);
+  window.addEventListener('resize', checkOverflow);
+})();
+</script>
+</body>
+</html>
